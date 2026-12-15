@@ -1,7 +1,7 @@
 import { Resend } from "resend";
 
-// import { renderEmail } from "@/emails/email-layout";
-// import { logoPng } from "@/emails/logo";
+import { renderEmail } from "@/emails/email-layout";
+import { logoPng } from "@/emails/logo";
 
 const DEFAULT_EMAIL_FROM = "TaskForge <onboarding@resend.dev>";
 
@@ -20,12 +20,12 @@ export async function sendEmail({ to, subject, text, heading, action }: SendEmai
     return;
   }
 
-  // const paragraphs = text.split("\n\n").filter((paragraph) => paragraph !== action?.url);
-  // const html = await renderEmail({
-  //   heading: heading ?? subject,
-  //   paragraphs,
-  //   action,
-  // });
+  const paragraphs = text.split("\n\n").filter((paragraph) => paragraph !== action?.url);
+  const html = await renderEmail({
+    heading: heading ?? subject,
+    paragraphs,
+    action,
+  });
 
   const resend = new Resend(apiKey);
   const { error } = await resend.emails.send({
@@ -33,14 +33,14 @@ export async function sendEmail({ to, subject, text, heading, action }: SendEmai
     to,
     subject,
     text,
-    // html,
-    // attachments: [
-    //   {
-    //     filename: "taskforge-logo.png",
-    //     content: Buffer.from(logoPng, "base64"),
-    //     contentId: "taskforge-logo",
-    //   },
-    // ],
+    html,
+    attachments: [
+      {
+        filename: "taskforge-logo.png",
+        content: Buffer.from(logoPng, "base64"),
+        contentId: "taskforge-logo",
+      },
+    ],
   });
 
   if (error) {

@@ -19,7 +19,11 @@ export const auth = betterAuth({
             await sendEmail({
               to: user.email,
               subject: "Welcome to TaskForge!",
-              text: `Hi ${user.name},\n\nYour TaskForge account is ready. Create an organization, invite your team and start planning your first project.\n\nBest regards,\nThe TaskForge Team`,
+              text: `Hi ${user.name},\n\nYour TaskForge account is ready. Create an organization, invite your team and start planning your first project.\n\n${process.env.BETTER_AUTH_URL}\n\nThe TaskForge team`,
+              action: {
+                label: "Open TaskForge",
+                url: `${process.env.BETTER_AUTH_URL}`,
+              },
             });
           } catch (error) {
             console.error(error);
