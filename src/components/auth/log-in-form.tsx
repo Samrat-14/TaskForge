@@ -1,23 +1,22 @@
 "use client";
 
-import { MailIcon } from "lucide-react";
 import Link from "next/link";
 import { useActionState } from "react";
+import { MailIcon } from "lucide-react";
 
-// import { logIn, sendMagicLink, type LogInState, type MagicLinkState } from "@/app/(auth)/actions";
-import { logIn, type LogInState } from "@/app/(auth)/actions";
+import { logIn, sendMagicLink, type LogInState, type MagicLinkState } from "@/app/(auth)/actions";
 import { AuthField } from "@/components/auth/auth-field";
 import { Button } from "@/components/ui/button";
 
 const initialState: LogInState = {};
-// const initialMagicLinkState: MagicLinkState = {};
+const initialMagicLinkState: MagicLinkState = {};
 
 export function LogInForm() {
   const [state, formAction, pending] = useActionState(logIn, initialState);
-  // const [magicLinkState, magicLinkAction, magicLinkPending] = useActionState(
-  //   sendMagicLink,
-  //   initialMagicLinkState,
-  // );
+  const [magicLinkState, magicLinkAction, magicLinkPending] = useActionState(
+    sendMagicLink,
+    initialMagicLinkState,
+  );
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
@@ -28,10 +27,8 @@ export function LogInForm() {
         label="Work email"
         placeholder="maya@acmestudio.dev"
         autoComplete="email"
-        defaultValue={state.email}
-        errors={state.errors?.email}
-        // defaultValue={state.email ?? magicLinkState.email}
-        // errors={state.errors?.email ?? magicLinkState.errors?.email}
+        defaultValue={state.email ?? magicLinkState.email}
+        errors={state.errors?.email ?? magicLinkState.errors?.email}
       />
       <AuthField
         id="password"
@@ -53,7 +50,7 @@ export function LogInForm() {
         </p>
       )}
 
-      {/* {magicLinkState.message && (
+      {magicLinkState.message && (
         <p role="alert" className="text-[13px] text-destructive-text">
           {magicLinkState.message}
         </p>
@@ -62,7 +59,7 @@ export function LogInForm() {
         <p role="status" className="text-[13px] text-success-text">
           Check your inbox: we sent a sign-in link to {magicLinkState.sentTo}.
         </p>
-      )} */}
+      )}
 
       <Button
         type="submit"
@@ -71,7 +68,7 @@ export function LogInForm() {
       >
         {pending ? "Logging in…" : "Log in"}
       </Button>
-      {/* <Button
+      <Button
         type="submit"
         formAction={magicLinkAction}
         variant="ghost"
@@ -80,7 +77,7 @@ export function LogInForm() {
       >
         <MailIcon />
         {magicLinkPending ? "Sending link…" : "Email me a magic link"}
-      </Button> */}
+      </Button>
 
       <p className="text-center text-xs text-muted-foreground">
         No account?{" "}
