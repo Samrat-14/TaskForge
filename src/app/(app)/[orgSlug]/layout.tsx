@@ -17,7 +17,7 @@ export default async function OrganizationLayout({ children, params }: LayoutPro
   const { orgSlug } = await params;
   const { organization, userId, role } = await getMembership(orgSlug);
   const memberships = await getMemberships(userId);
-  // const { user } = await requireSession();
+  const { user } = await requireSession();
   // const projects = await getSidebarProjects(organization.id);
   // const myTasks = await getMyTasks(organization.id, userId);
   // const notifications = await getNotifications(organization, user, role);
@@ -41,7 +41,7 @@ export default async function OrganizationLayout({ children, params }: LayoutPro
         current={current}
         organizations={organizations}
         // projects={projects}
-        // user={user}
+        user={user}
         className="max-[820px]:hidden"
       />
       <div className="flex min-w-0 flex-1 flex-col">

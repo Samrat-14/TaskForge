@@ -1,24 +1,22 @@
 import { OrgSwitcher, type OrganizationOption } from "@/components/app/org-switcher";
 import { SidebarNav } from "@/components/app/sidebar-nav";
-import { OrgLogo } from "@/components/org-logo";
-import { ROLE_LABELS } from "@/lib/organizations";
-// import { UserMenu } from "@/components/app/user-menu";
+import { UserMenu } from "@/components/app/user-menu";
 import { cn } from "@/lib/utils";
 
 type SidebarProps = {
   current: OrganizationOption;
   organizations: OrganizationOption[];
   // projects: { id: string; name: string; color: string }[];
-  // user: {
-  //   name: string;
-  //   email: string;
-  //   image?: string | null;
-  //   color?: string | null;
-  // };
+  user: {
+    name: string;
+    email: string;
+    image?: string | null;
+    color?: string | null;
+  };
   className?: string;
 };
 
-export function Sidebar({ current, organizations, className }: SidebarProps) {
+export function Sidebar({ current, organizations, user, className }: SidebarProps) {
   return (
     <aside
       className={cn(
@@ -37,9 +35,9 @@ export function Sidebar({ current, organizations, className }: SidebarProps) {
           // projects={projects}
         />
       </div>
-      {/* <div className="border-t border-border p-2">
+      <div className="border-t border-border p-2">
         <UserMenu user={user} role={current.role} orgSlug={current.slug} />
-      </div> */}
+      </div>
     </aside>
   );
 }

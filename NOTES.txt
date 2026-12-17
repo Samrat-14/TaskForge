@@ -1,4 +1,4 @@
-[4.27.00]
+[5.33.31]
 
 [ ] - replace resend with google smtp for onboarding email
 [ ] - integrate github oauth, google oauth for authentication
