@@ -30,13 +30,12 @@ export async function getMemberships(userId: string) {
   return db.member.findMany({
     where: { userId },
     include: {
-      // organization: {
-      //   include: {
-      //     subscription: true,
-      //     _count: { select: { members: true } },
-      //   },
-      // },
-      organization: true,
+      organization: {
+        include: {
+          // subscription: true,
+          _count: { select: { members: true } },
+        },
+      },
     },
     orderBy: { createdAt: "asc" },
   });

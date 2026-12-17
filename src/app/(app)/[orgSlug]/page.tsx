@@ -8,6 +8,7 @@ import { CalendarIcon, FolderIcon, KanbanIcon, UsersIcon } from "lucide-react";
 // import { Panel } from "@/components/dashboard/panel";
 // import { SeatUsageBar } from "@/components/billing/seat-usage-bar";
 // import { StatCard } from "@/components/dashboard/stat-card";
+import { RoleBadge } from "@/components/role-badge";
 // import { getSeatUsage } from "@/lib/billing";
 // import {
 //   getActiveProjects,
@@ -34,6 +35,9 @@ export default async function DashboardPage({ params }: PageProps<"/[orgSlug]">)
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-5 p-6 max-[820px]:gap-4 max-[820px]:p-4">
       <h1 className="text-xl font-semibold tracking-[-0.01em]">{organization.name}</h1>
+      <p className="text-foreground">
+        You&apos;re the <RoleBadge role={role} /> of this organization.
+      </p>
     </div>
     // <div className="mx-auto flex max-w-[1280px] flex-col gap-5 p-6 max-[820px]:gap-4 max-[820px]:p-4">
     //   <DashboardHeader

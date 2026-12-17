@@ -1,13 +1,12 @@
-// import type { OrganizationOption } from "@/components/app/org-switcher";
+import type { OrganizationOption } from "@/components/app/org-switcher";
 import { Sidebar } from "@/components/app/sidebar";
 // import { CommandMenu } from "@/components/app/command-menu";
 // import { MobileNav } from "@/components/app/mobile-nav";
 // import { NotificationBell } from "@/components/app/notification-bell";
 import { TopBar } from "@/components/app/top-bar";
 // import { planLabel } from "@/lib/billing";
-import { getMembership } from "@/lib/organizations";
+import { getMembership, getMemberships, ROLE_LABELS } from "@/lib/organizations";
 // import { getMyTasks } from "@/lib/dashboard";
-import { db } from "@/lib/db";
 // import { timeAgo } from "@/lib/format";
 // import { getNotifications } from "@/lib/notifications";
 // import { getSidebarProjects } from "@/lib/projects";
@@ -17,38 +16,34 @@ import { requireSession } from "@/lib/session";
 export default async function OrganizationLayout({ children, params }: LayoutProps<"/[orgSlug]">) {
   const { orgSlug } = await params;
   const { organization, userId, role } = await getMembership(orgSlug);
-  const memberCount = await db.member.count({
-    where: { organizationId: organization.id },
-  });
-  // const memberships = await getMemberships(userId);
+  const memberships = await getMemberships(userId);
   // const { user } = await requireSession();
   // const projects = await getSidebarProjects(organization.id);
   // const myTasks = await getMyTasks(organization.id, userId);
   // const notifications = await getNotifications(organization, user, role);
 
-  // const organizations: OrganizationOption[] = memberships.map((membership) => ({
-  //   slug: membership.organization.slug,
-  //   name: membership.organization.name,
-  //   logo: membership.organization.logo,
-  //   color: membership.organization.color,
-  //   role: membership.role,
-  //   roleLabel: roleLabels[membership.role],
-  //   memberCount: membership.organization._count.members,
-  //   planLabel: planLabel(membership.organization.subscription),
-  // }));
-  // const current =
-  //   organizations.find((option) => option.slug === organization.slug) ?? organizations[0];
+  const organizations: OrganizationOption[] = memberships.map((membership) => ({
+    slug: membership.organization.slug,
+    name: membership.organization.name,
+    logo: membership.organization.logo,
+    // color: membership.organization.color,
+    role: membership.role,
+    roleLabel: ROLE_LABELS[membership.role],
+    memberCount: membership.organization._count.members,
+    // planLabel: planLabel(membership.organization.subscription),
+  }));
+  const current =
+    organizations.find((option) => option.slug === organization.slug) ?? organizations[0];
 
   return (
     <div className="flex h-svh">
-      {/* <Sidebar
-      current={current}
-      organizations={organizations}
-      projects={projects}
-      user={user}
-      className="max-[820px]:hidden"
-    /> */}
-      <Sidebar organization={organization} role={role} memberCount={memberCount} />
+      <Sidebar
+        current={current}
+        organizations={organizations}
+        // projects={projects}
+        // user={user}
+        className="max-[820px]:hidden"
+      />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar
           organizationName={organization.name}

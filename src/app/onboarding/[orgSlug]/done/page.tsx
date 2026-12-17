@@ -3,11 +3,11 @@ import Link from "next/link";
 
 import { OnboardingSteps } from "@/components/onboarding/onboarding-steps";
 import { OrgLogo } from "@/components/org-logo";
-// import { RoleBadge } from "@/components/role-badge";
+import { RoleBadge } from "@/components/role-badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { db } from "@/lib/db";
-import { getMembership, ROLE_LABELS } from "@/lib/organizations";
+import { getMembership } from "@/lib/organizations";
 // import { parseStatuses } from "@/lib/statuses";
 // import { getPendingInvitations } from "@/lib/team";
 
@@ -35,7 +35,7 @@ export default async function OnboardingDonePage({
                 {organization.name} is ready
               </h1>
               <p className="mt-0.5 text-muted-foreground">
-                You&apos;re the {ROLE_LABELS[role]}. Switch organizations from the top of the
+                You&apos;re the <RoleBadge role={role} />. Switch organizations from the top of the
                 sidebar.
               </p>
             </div>
