@@ -37,13 +37,14 @@ export function ImageUpload({
   className,
   children,
 }: ImageUploadProps) {
-  const isAvatar = variant === "avatar";
-  const small = isAvatar || compact;
-  const label = buttonLabel ?? (isAvatar ? "Change photo" : "Upload");
   const fileInput = useRef<HTMLInputElement>(null);
   const [url, setUrl] = useState(defaultUrl);
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
+
+  const isAvatar = variant === "avatar";
+  const small = isAvatar || compact;
+  const label = buttonLabel ?? (isAvatar ? "Change photo" : "Upload");
 
   function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];

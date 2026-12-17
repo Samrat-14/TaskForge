@@ -30,7 +30,7 @@ export async function createOrganization(
   const name = String(formData.get("name") ?? "");
   const result = createOrganizationSchema.safeParse({
     name,
-    // logo: String(formData.get("logo") ?? ""),
+    logo: String(formData.get("logo") ?? ""),
     // template: String(formData.get("template") ?? "empty"),
   });
   if (!result.success) {
@@ -48,7 +48,7 @@ export async function createOrganization(
       body: {
         name: result.data.name,
         slug,
-        // logo: result.data.logo || undefined,
+        logo: result.data.logo || undefined,
         // taskPrefix: taskPrefixFor(result.data.name),
       },
       headers: await headers(),
@@ -69,7 +69,7 @@ export async function createOrganization(
   // }
 
   // redirect(`/onboarding/${slug}/invite`);
-  redirect("/");
+  redirect(`/${slug}`);
 }
 
 // async function createStarterProject(

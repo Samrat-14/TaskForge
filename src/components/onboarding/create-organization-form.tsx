@@ -5,7 +5,7 @@ import { useActionState, useState } from "react";
 
 import { createOrganization, type CreateOrganizationState } from "@/app/onboarding/actions";
 import { AuthField } from "@/components/auth/auth-field";
-// import { ImageUpload } from "@/components/image-upload";
+import { ImageUpload } from "@/components/image-upload";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { slugify } from "@/lib/slug";
@@ -51,7 +51,7 @@ export function CreateOrganizationForm() {
 
           <div className="flex flex-col gap-2">
             <span className="text-[13px] font-medium text-foreground-secondary">Logo</span>
-            {/* <ImageUpload
+            <ImageUpload
               name="logo"
               fallback={initial}
               className="rounded-lg border border-dashed border-input bg-subtle p-3.5"
@@ -60,18 +60,7 @@ export function CreateOrganizationForm() {
               <div className="text-xs text-muted-foreground">
                 At least 256 × 256 px. You can add it later.
               </div>
-            </ImageUpload> */}
-            <div className="flex items-center gap-3 rounded-lg border border-dashed border-input bg-subtle p-3.5">
-              <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary text-[22px] font-bold text-white">
-                {initial}
-              </span>
-              <div className="grow">
-                <div className="font-semibold">Drop a square PNG or SVG</div>
-                <div className="text-xs text-muted-foreground">
-                  At least 256 × 256 px. You can add it later.
-                </div>
-              </div>
-            </div>
+            </ImageUpload>
             {state.errors?.logo && (
               <p className="text-xs text-destructive-text">{state.errors.logo[0]}</p>
             )}
@@ -101,12 +90,12 @@ export function CreateOrganizationForm() {
                 </span>
               </label>
             ))}
-          </fieldset>
+          </fieldset> */}
           {state.message && (
             <p role="alert" className="text-[13px] text-destructive-text">
               {state.message}
             </p>
-          )} */}
+          )}
         </div>
 
         <div className="flex items-center gap-2 rounded-b-lg border-t border-border bg-subtle px-4 py-3">
