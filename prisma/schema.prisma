@@ -26,6 +26,8 @@ model User {
   members     Member[]
   invitations Invitation[]
 
+  color String?
+
   @@unique([email])
   @@map("user")
 }

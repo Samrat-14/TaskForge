@@ -8,9 +8,30 @@ import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
 import { ac, manager, member, owner } from "@/lib/permissions";
 
+const AVATAR_COLORS = [
+  "#6D28D9",
+  "#1D4ED8",
+  "#BE185D",
+  "#0E7490",
+  "#B45309",
+  "#15803D",
+  "#9F1239",
+  "#334155",
+];
+
 export const auth = betterAuth({
   appName: "TaskForge",
   database: prismaAdapter(db, { provider: "postgresql" }),
+  user: {
+    additionalFields: {
+      color: {
+        type: "string",
+        required: false,
+        input: false,
+        defaultValue: () => AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)],
+      },
+    },
+  },
   emailAndPassword: {
     enabled: true,
     revokeSessionsOnPasswordReset: true,
