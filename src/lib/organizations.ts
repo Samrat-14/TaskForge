@@ -26,20 +26,21 @@ export const getMembership = cache(async (orgSlug: string) => {
   return membership;
 });
 
-// export async function getMemberships(userId: string) {
-//   return db.member.findMany({
-//     where: { userId },
-//     include: {
-//       organization: {
-//         include: {
-//           subscription: true,
-//           _count: { select: { members: true } },
-//         },
-//       },
-//     },
-//     orderBy: { createdAt: "asc" },
-//   });
-// }
+export async function getMemberships(userId: string) {
+  return db.member.findMany({
+    where: { userId },
+    include: {
+      // organization: {
+      //   include: {
+      //     subscription: true,
+      //     _count: { select: { members: true } },
+      //   },
+      // },
+      organization: true,
+    },
+    orderBy: { createdAt: "asc" },
+  });
+}
 
 // export async function requirePermission(orgSlug: string, request: PermissionRequest) {
 //   const membership = await getMembership(orgSlug);

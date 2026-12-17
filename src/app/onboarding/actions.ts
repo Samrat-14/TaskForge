@@ -69,7 +69,7 @@ export async function createOrganization(
   // }
 
   // redirect(`/onboarding/${slug}/invite`);
-  redirect(`/${slug}`);
+  redirect(`/onboarding/${slug}/done`);
 }
 
 // async function createStarterProject(
