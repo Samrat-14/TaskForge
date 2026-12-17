@@ -2,9 +2,11 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { magicLink } from "better-auth/plugins/magic-link";
+import { organization } from "better-auth/plugins/organization";
 
 import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
+import { ac, manager, member, owner } from "@/lib/permissions";
 
 export const auth = betterAuth({
   appName: "TaskForge",
@@ -69,6 +71,31 @@ export const auth = betterAuth({
           console.error("Failed to send magic link email:", error);
         }
       },
+    }),
+    organization({
+      ac,
+      roles: { owner, manager, member },
+      // invitationExpiresIn: 60 * 60 * 24 * 7,
+      // cancelPendingInvitationsOnReInvite: true,
+      // sendInvitationEmail: async ({ email, organization, inviter, invitation }) => {
+      //   const url = `${process.env.BETTER_AUTH_URL}/invite/${invitation.id}`;
+      //   await sendEmail({
+      //     to: email,
+      //     subject: `${inviter.user.name} invited you to ${organization.name} on TaskForge`,
+      //     heading: `Join ${organization.name} on TaskForge`,
+      //     text: `Hi,\n\n${inviter.user.name} invited you to join ${organization.name} on TaskForge.\n\nAccept the invitation here. The link expires in 7 days.\n\n${url}\n\nIf you weren't expecting this, you can ignore this email.`,
+      //     action: { label: "Accept invitation", url },
+      //   });
+      // },
+      // schema: {
+      //   organization: {
+      //     additionalFields: {
+      //       color: { type: "string", required: false, defaultValue: "#4F46E5" },
+      //       taskPrefix: { type: "string", required: false, defaultValue: "TF" },
+      //       taskCounter: { type: "number", defaultValue: 100, input: false },
+      //     },
+      //   },
+      // },
     }),
     nextCookies(),
   ],
