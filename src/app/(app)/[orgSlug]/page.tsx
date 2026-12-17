@@ -32,10 +32,9 @@ export default async function DashboardPage({ params }: PageProps<"/[orgSlug]">)
   // const seats = await getSeatUsage(organization.id);
 
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-2 p-6">
-      <h1 className="text-2xl font-semibold">{organization.name}</h1>
-      <p className="text-muted-foreground">You are the {ROLE_LABELS[role]} of this organization.</p>
-    </main>
+    <div className="mx-auto flex max-w-7xl flex-col gap-5 p-6 max-[820px]:gap-4 max-[820px]:p-4">
+      <h1 className="text-xl font-semibold tracking-[-0.01em]">{organization.name}</h1>
+    </div>
     // <div className="mx-auto flex max-w-[1280px] flex-col gap-5 p-6 max-[820px]:gap-4 max-[820px]:p-4">
     //   <DashboardHeader
     //     firstName={user.name.split(" ")[0]}
