@@ -6,10 +6,10 @@ export function slugify(value: string) {
     .replace(/^-+|-+$/g, "");
 }
 
-// export function taskPrefixFor(name: string) {
-//   const words = slugify(name)
-//     .split("-")
-//     .filter((word) => word !== "");
-//   const initials = words.map((word) => word.charAt(0)).join("");
-//   return (initials.length >= 2 ? initials : slugify(name).slice(0, 2)).slice(0, 3).toUpperCase();
-// }
+export function taskPrefixFor(name: string) {
+  const words = slugify(name)
+    .split("-")
+    .filter((word) => word !== "");
+  const initials = words.map((word) => word.charAt(0)).join("");
+  return (initials.length >= 2 ? initials : slugify(name).slice(0, 2)).slice(0, 3).toUpperCase();
+}

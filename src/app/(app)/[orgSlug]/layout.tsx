@@ -26,7 +26,7 @@ export default async function OrganizationLayout({ children, params }: LayoutPro
     slug: membership.organization.slug,
     name: membership.organization.name,
     logo: membership.organization.logo,
-    // color: membership.organization.color,
+    color: membership.organization.color,
     role: membership.role,
     roleLabel: ROLE_LABELS[membership.role],
     memberCount: membership.organization._count.members,

@@ -10,7 +10,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 // import { requirePermission, roleLabels } from "@/lib/organizations";
 import { requireSession } from "@/lib/session";
-import { slugify } from "@/lib/slug";
+import { slugify, taskPrefixFor } from "@/lib/slug";
 // import { templates, type TemplateKey } from "@/lib/templates";
 import { createOrganizationSchema } from "@/lib/validations/organization";
 // import { inviteSchema } from "@/lib/validations/team";
@@ -49,7 +49,7 @@ export async function createOrganization(
         name: result.data.name,
         slug,
         logo: result.data.logo || undefined,
-        // taskPrefix: taskPrefixFor(result.data.name),
+        taskPrefix: taskPrefixFor(result.data.name),
       },
       headers: await headers(),
     });

@@ -87,15 +87,15 @@ export const auth = betterAuth({
       //     action: { label: "Accept invitation", url },
       //   });
       // },
-      // schema: {
-      //   organization: {
-      //     additionalFields: {
-      //       color: { type: "string", required: false, defaultValue: "#4F46E5" },
-      //       taskPrefix: { type: "string", required: false, defaultValue: "TF" },
-      //       taskCounter: { type: "number", defaultValue: 100, input: false },
-      //     },
-      //   },
-      // },
+      schema: {
+        organization: {
+          additionalFields: {
+            color: { type: "string", required: false, defaultValue: "#4F46E5" },
+            taskPrefix: { type: "string", required: false, defaultValue: "TF" },
+            taskCounter: { type: "number", defaultValue: 100, input: false },
+          },
+        },
+      },
     }),
     nextCookies(),
   ],

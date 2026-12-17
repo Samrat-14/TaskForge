@@ -28,8 +28,7 @@ export default async function OnboardingDonePage({
       <Card className="w-full max-w-150 gap-0 rounded-lg border border-border p-0 text-[13px] ring-0">
         <div className="flex flex-col gap-5 p-7">
           <div className="flex items-center gap-3">
-            {/* <OrgLogo name={organization.name} logo={organization.logo} color={organization.color} /> */}
-            <OrgLogo name={organization.name} logo={organization.logo} />
+            <OrgLogo name={organization.name} logo={organization.logo} color={organization.color} />
             <div>
               <h1 className="text-xl leading-tight font-semibold tracking-[-0.015em]">
                 {organization.name} is ready

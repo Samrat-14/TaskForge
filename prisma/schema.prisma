@@ -90,6 +90,10 @@ model Organization {
   members     Member[]
   invitations Invitation[]
 
+  color       String? @default("#4F46E5")
+  taskPrefix  String? @default("TF")
+  taskCounter Int     @default(100)
+
   @@unique([slug])
   @@map("organization")
 }

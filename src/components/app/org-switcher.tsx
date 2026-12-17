@@ -19,7 +19,7 @@ export type OrganizationOption = {
   slug: string;
   name: string;
   logo: string | null;
-  // color: string | null;
+  color: string | null;
   role: string;
   roleLabel: string;
   memberCount: number;
@@ -38,7 +38,7 @@ export function OrgSwitcher({ current, organizations }: OrgSwitcherProps) {
         <OrgLogo
           name={current.name}
           logo={current.logo}
-          // color={current.color}
+          color={current.color}
           className="size-6.5 rounded-[7px] text-xs"
         />
         <span className="flex min-w-0 flex-1 flex-col">
@@ -65,7 +65,7 @@ export function OrgSwitcher({ current, organizations }: OrgSwitcherProps) {
             <OrgLogo
               name={organization.name}
               logo={organization.logo}
-              // color={organization.color}
+              color={organization.color}
               className="size-5 rounded-[5px] text-[10px]"
             />
             <span className="min-w-0 grow">
