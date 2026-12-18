@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 
 import { db } from "@/lib/db";
-// import { can, type PermissionRequest } from "@/lib/permissions";
+import { can, type PermissionRequest } from "@/lib/permissions";
 import { requireSession } from "@/lib/session";
 
 export const ROLE_LABELS: Record<string, string> = {
@@ -41,22 +41,22 @@ export async function getMemberships(userId: string) {
   });
 }
 
-// export async function requirePermission(orgSlug: string, request: PermissionRequest) {
-//   const membership = await getMembership(orgSlug);
-//   if (!can(membership.role, request)) {
-//     throw new Error("Your role doesn't allow this. Ask an Owner for access.");
-//   }
-//   return membership;
-// }
+export async function requirePermission(orgSlug: string, request: PermissionRequest) {
+  const membership = await getMembership(orgSlug);
+  if (!can(membership.role, request)) {
+    throw new Error("Your role doesn't allow this. Ask an Owner for access.");
+  }
+  return membership;
+}
 
-// export async function getOrganizationOwner(organizationId: string) {
-//   const owner = await db.member.findFirst({
-//     where: { organizationId, role: "owner" },
-//     include: { user: true },
-//     orderBy: { createdAt: "asc" },
-//   });
-//   return owner?.user ?? null;
-// }
+export async function getOrganizationOwner(organizationId: string) {
+  const owner = await db.member.findFirst({
+    where: { organizationId, role: "owner" },
+    include: { user: true },
+    orderBy: { createdAt: "asc" },
+  });
+  return owner?.user ?? null;
+}
 
 // export async function getOrganizationMembers(organizationId: string) {
 //   const members = await db.member.findMany({

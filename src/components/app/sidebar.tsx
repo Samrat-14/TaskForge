@@ -31,7 +31,7 @@ export function Sidebar({ current, organizations, user, className }: SidebarProp
         <SidebarNav
           orgSlug={current.slug}
           memberCount={current.memberCount}
-          // role={current.role}
+          role={current.role}
           // projects={projects}
         />
       </div>

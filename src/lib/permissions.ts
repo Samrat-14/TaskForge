@@ -34,11 +34,11 @@ export const manager = ac.newRole({
 
 export const member = ac.newRole({});
 
-// const roles = { owner, manager, member };
+const roles = { owner, manager, member };
 
-// export type PermissionRequest = Parameters<typeof owner.authorize>[0];
+export type PermissionRequest = Parameters<typeof owner.authorize>[0];
 
-// export function can(role: string, request: PermissionRequest) {
-//   const definition = role === "owner" || role === "manager" ? roles[role] : roles.member;
-//   return definition.authorize(request).success;
-// }
+export function can(role: string, request: PermissionRequest) {
+  const definition = role === "owner" || role === "manager" ? roles[role] : roles.member;
+  return definition.authorize(request).success;
+}

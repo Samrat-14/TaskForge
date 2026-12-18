@@ -15,7 +15,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-// import { can, type PermissionRequest } from "@/lib/permissions";
+import { can, type PermissionRequest } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 
 type NavItem = {
@@ -23,18 +23,18 @@ type NavItem = {
   path: string;
   icon: LucideIcon;
   count?: number;
-  // permission?: PermissionRequest;
-  // lockedReason?: string;
+  permission?: PermissionRequest;
+  lockedReason?: string;
 };
 
 type SidebarNavProps = {
   orgSlug: string;
   memberCount: number;
-  // role: string;
+  role: string;
   // projects: { id: string; name: string; color: string }[];
 };
 
-export function SidebarNav({ orgSlug, memberCount }: SidebarNavProps) {
+export function SidebarNav({ orgSlug, memberCount, role }: SidebarNavProps) {
   const pathname = usePathname();
   // const searchParams = useSearchParams();
   // const currentProject = pathname.endsWith("/board") ? searchParams.get("project") : null;
@@ -59,15 +59,15 @@ export function SidebarNav({ orgSlug, memberCount }: SidebarNavProps) {
       label: "Audit Log",
       path: `${base}/audit`,
       icon: HistoryIcon,
-      // permission: { auditLog: ["read"] },
-      // lockedReason: "Requires Manager",
+      permission: { auditLog: ["read"] },
+      lockedReason: "Requires Manager",
     },
     {
       label: "Billing",
       path: `${base}/billing`,
       icon: CreditCardIcon,
-      // permission: { billing: ["manage"] },
-      // lockedReason: "Requires Owner",
+      permission: { billing: ["manage"] },
+      lockedReason: "Requires Owner",
     },
     { label: "Settings", path: `${base}/settings`, icon: SlidersVerticalIcon },
   ];
@@ -76,7 +76,7 @@ export function SidebarNav({ orgSlug, memberCount }: SidebarNavProps) {
     <nav aria-label="Main" className="flex flex-col gap-px">
       {items.map((item) => {
         const isActive = item.path === base ? pathname === base : pathname.startsWith(item.path);
-        // const isLocked = item.permission ? !can(role, item.permission) : false;
+        const isLocked = item.permission ? !can(role, item.permission) : false;
 
         return (
           <Link
@@ -96,7 +96,7 @@ export function SidebarNav({ orgSlug, memberCount }: SidebarNavProps) {
               )}
             />
             <span className="grow truncate">{item.label}</span>
-            {/* {isLocked && (
+            {isLocked && (
               <Tooltip>
                 <TooltipTrigger asChild>
                   <span className="inline-flex">
@@ -108,11 +108,8 @@ export function SidebarNav({ orgSlug, memberCount }: SidebarNavProps) {
                 </TooltipTrigger>
                 <TooltipContent side="right">{item.lockedReason}</TooltipContent>
               </Tooltip>
-            )} */}
-            {/* {!isLocked && item.count !== undefined && (
-              <span className="text-[11px] font-medium text-muted-foreground">{item.count}</span>
-            )} */}
-            {item.count !== undefined && (
+            )}
+            {!isLocked && item.count !== undefined && (
               <span className="text-[11px] font-medium text-muted-foreground">{item.count}</span>
             )}
           </Link>

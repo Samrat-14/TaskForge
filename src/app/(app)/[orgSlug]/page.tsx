@@ -1,13 +1,14 @@
-import { CalendarIcon, FolderIcon, KanbanIcon, UsersIcon } from "lucide-react";
+import { CalendarIcon, FolderIcon, KanbanIcon, PlusIcon, UsersIcon } from "lucide-react";
 
 // import { ActivityTimeline } from "@/components/activity-timeline";
+// import { SeatUsageBar } from "@/components/billing/seat-usage-bar";
 // import { ActiveProjects } from "@/components/dashboard/active-projects";
 // import { CompletedChart } from "@/components/dashboard/completed-chart";
 // import { DashboardHeader } from "@/components/dashboard/dashboard-header";
 // import { MyTasks } from "@/components/dashboard/my-tasks";
 // import { Panel } from "@/components/dashboard/panel";
-// import { SeatUsageBar } from "@/components/billing/seat-usage-bar";
 // import { StatCard } from "@/components/dashboard/stat-card";
+import { GatedButton } from "@/components/gated-button";
 import { RoleBadge } from "@/components/role-badge";
 // import { getSeatUsage } from "@/lib/billing";
 // import {
@@ -17,14 +18,15 @@ import { RoleBadge } from "@/components/role-badge";
 //   getMyTasks,
 //   getRecentActivity,
 // } from "@/lib/dashboard";
-import { getMembership, ROLE_LABELS } from "@/lib/organizations";
-// import { can } from "@/lib/permissions";
+import { getMembership, getOrganizationOwner, ROLE_LABELS } from "@/lib/organizations";
+import { can } from "@/lib/permissions";
 import { requireSession } from "@/lib/session";
 
 export default async function DashboardPage({ params }: PageProps<"/[orgSlug]">) {
   const { orgSlug } = await params;
-  const { organization, role } = await getMembership(orgSlug);
-  const { user } = await requireSession();
+  const { organization, role, ...membership } = await getMembership(orgSlug);
+  const owner = await getOrganizationOwner(membership.organizationId);
+  // const { user } = await requireSession();
   // const stats = await getDashboardStats(organization.id);
   // const activeProjects = await getActiveProjects(organization.id);
   // const myTasks = await getMyTasks(organization.id, user.id);
@@ -34,10 +36,25 @@ export default async function DashboardPage({ params }: PageProps<"/[orgSlug]">)
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-5 p-6 max-[820px]:gap-4 max-[820px]:p-4">
-      <h1 className="text-xl font-semibold tracking-[-0.01em]">{organization.name}</h1>
-      <p className="text-foreground">
-        You&apos;re the <RoleBadge role={role} /> of this organization.
-      </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-xl font-semibold tracking-[-0.01em]">{organization.name}</h1>
+          <p className="text-muted-foreground">
+            You&apos;re the <RoleBadge role={role} /> of this organization.
+          </p>
+        </div>
+        <GatedButton
+          allowed={can(role, { project: ["create"] })}
+          requires="manager"
+          icon={<PlusIcon />}
+          organizationName={organization.name}
+          roleLabel={ROLE_LABELS[role]}
+          owner={owner}
+          className="hover:bg-primary-hover"
+        >
+          New project
+        </GatedButton>
+      </div>
     </div>
     // <div className="mx-auto flex max-w-[1280px] flex-col gap-5 p-6 max-[820px]:gap-4 max-[820px]:p-4">
     //   <DashboardHeader
