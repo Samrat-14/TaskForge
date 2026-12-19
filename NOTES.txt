@@ -2,3 +2,4 @@
 
 [ ] - replace resend with google smtp for onboarding email
 [ ] - integrate github oauth, google oauth for authentication
+[ ] - improve loading UIs

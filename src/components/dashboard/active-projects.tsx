@@ -2,7 +2,7 @@ import { ArrowRightIcon, FolderIcon } from "lucide-react";
 import Link from "next/link";
 
 import { Panel } from "@/components/dashboard/panel";
-// import { EmptyState } from "@/components/empty-state";
+import { EmptyState } from "@/components/empty-state";
 import { ProjectStatusBadge } from "@/components/project-status-badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -61,13 +61,13 @@ export function ActiveProjects({ orgSlug, projects }: ActiveProjectsProps) {
           <UserAvatar name={project.owner.name} color={project.owner.color} />
         </div>
       ))}
-      {/* {projects.length === 0 && (
+      {projects.length === 0 && (
         <EmptyState
           icon={<FolderIcon />}
           title="No projects yet"
           body="Create a project for each client or product. Every project gets a board with its own statuses."
         />
-      )} */}
+      )}
     </Panel>
   );
 }

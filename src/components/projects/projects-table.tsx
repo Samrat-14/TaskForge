@@ -1,8 +1,8 @@
 import Link from "next/link";
 
 import { ProjectStatusBadge } from "@/components/project-status-badge";
-// import { ArchiveButton } from "@/components/projects/archive-button";
-// import { EditProjectDialog } from "@/components/projects/edit-project-dialog";
+import { ArchiveButton } from "@/components/projects/archive-button";
+import { EditProjectDialog } from "@/components/projects/edit-project-dialog";
 import { Progress } from "@/components/ui/progress";
 import { UserAvatar } from "@/components/user-avatar";
 import { formatShortDate, timeAgo } from "@/lib/format";
@@ -15,11 +15,11 @@ const COLUMNS =
 type ProjectsTableProps = {
   orgSlug: string;
   projects: ProjectRow[];
-  // canEdit: boolean;
-  // canArchive: boolean;
+  canEdit: boolean;
+  canArchive: boolean;
 };
 
-export function ProjectsTable({ orgSlug, projects }: ProjectsTableProps) {
+export function ProjectsTable({ orgSlug, projects, canEdit, canArchive }: ProjectsTableProps) {
   return (
     <div className="overflow-x-auto">
       <div role="table" aria-label="Projects" className="min-w-205">
@@ -83,17 +83,17 @@ export function ProjectsTable({ orgSlug, projects }: ProjectsTableProps) {
               {project.dueDate ? formatShortDate(project.dueDate) : "—"}
             </span>
             <span role="cell" className="flex justify-end gap-1">
-              {/* {canEdit && project.status !== "ARCHIVED" && (
+              {canEdit && project.status !== "ARCHIVED" && (
                 <EditProjectDialog orgSlug={orgSlug} project={project} />
-              )} */}
-              {/* {canArchive && (
+              )}
+              {canArchive && (
                 <ArchiveButton
                   orgSlug={orgSlug}
                   projectId={project.id}
                   projectName={project.name}
                   archived={project.status === "ARCHIVED"}
                 />
-              )} */}
+              )}
             </span>
           </div>
         ))}
