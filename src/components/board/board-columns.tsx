@@ -3,7 +3,7 @@
 // import { useDroppable } from "@dnd-kit/core";
 // import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 
-// import { AddTaskForm } from "@/components/board/add-task-form";
+import { AddTaskForm } from "@/components/board/add-task-form";
 // import { SortableTaskCard } from "@/components/board/sortable-task-card";
 import { TaskCard } from "@/components/board/task-card";
 import type { BoardTask } from "@/lib/board";
@@ -76,9 +76,9 @@ type BoardColumnsProps = {
   statuses: BoardStatus[];
   tasks: BoardTask[];
   taskPrefix: string | null;
-  // orgSlug: string;
-  // projectId: string;
-  // canCreate: boolean;
+  orgSlug: string;
+  projectId: string;
+  canCreate: boolean;
   // onOpenTask: (task: BoardTask) => void;
 };
 
@@ -86,9 +86,9 @@ export function BoardColumns({
   statuses,
   tasks,
   taskPrefix,
-  // orgSlug,
-  // projectId,
-  // canCreate,
+  orgSlug,
+  projectId,
+  canCreate,
   // onOpenTask,
 }: BoardColumnsProps) {
   return (
@@ -128,6 +128,9 @@ export function BoardColumns({
                 <div className="rounded-md border border-dashed border-input px-2 py-4.5 text-center text-xs text-muted-foreground">
                   No tasks yet
                 </div>
+              )}
+              {canCreate && (
+                <AddTaskForm orgSlug={orgSlug} projectId={projectId} statusKey={status.key} />
               )}
             </div>
           </section>

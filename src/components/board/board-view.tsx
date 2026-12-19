@@ -47,8 +47,8 @@ type BoardViewProps = {
   taskPrefix: string | null;
   currentUserId: string;
   initialMine: boolean;
-  // orgSlug: string;
-  // canCreate: boolean;
+  orgSlug: string;
+  canCreate: boolean;
 };
 
 export function BoardView({
@@ -57,8 +57,8 @@ export function BoardView({
   taskPrefix,
   currentUserId,
   initialMine,
-  // orgSlug,
-  // canCreate,
+  orgSlug,
+  canCreate,
 }: BoardViewProps) {
   const [query, setQuery] = useState("");
   const [assigneeId, setAssigneeId] = useState("");
@@ -282,9 +282,9 @@ export function BoardView({
         statuses={board.statuses}
         tasks={visibleTasks}
         taskPrefix={taskPrefix}
-        // orgSlug={orgSlug}
-        // projectId={board.project.id}
-        // canCreate={canCreate}
+        orgSlug={orgSlug}
+        projectId={board.project.id}
+        canCreate={canCreate}
         // onOpenTask={openTask}
       />
       {/* <DragOverlay>

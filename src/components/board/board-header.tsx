@@ -4,10 +4,10 @@ import type { Board } from "@/lib/board";
 
 type BoardHeaderProps = {
   board: Board;
-  // actions?: React.ReactNode;
+  actions?: React.ReactNode;
 };
 
-export function BoardHeader({ board }: BoardHeaderProps) {
+export function BoardHeader({ board, actions }: BoardHeaderProps) {
   const { project, tasks, people } = board;
 
   return (
@@ -42,7 +42,7 @@ export function BoardHeader({ board }: BoardHeaderProps) {
             />
           ))}
         </div>
-        {/* {actions} */}
+        {actions}
       </div>
     </div>
   );
