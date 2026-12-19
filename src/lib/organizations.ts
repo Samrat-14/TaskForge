@@ -58,15 +58,15 @@ export async function getOrganizationOwner(organizationId: string) {
   return owner?.user ?? null;
 }
 
-// export async function getOrganizationMembers(organizationId: string) {
-//   const members = await db.member.findMany({
-//     where: { organizationId },
-//     include: { user: true },
-//     orderBy: { createdAt: "asc" },
-//   });
-//   return members.map((member) => ({
-//     id: member.user.id,
-//     name: member.user.name,
-//     color: member.user.color,
-//   }));
-// }
+export async function getOrganizationMembers(organizationId: string) {
+  const members = await db.member.findMany({
+    where: { organizationId },
+    include: { user: true },
+    orderBy: { createdAt: "asc" },
+  });
+  return members.map((member) => ({
+    id: member.user.id,
+    name: member.user.name,
+    color: member.user.color,
+  }));
+}
