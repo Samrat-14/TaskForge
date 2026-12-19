@@ -27,8 +27,8 @@ function colorOf(name: string) {
   return COLORS[total % COLORS.length];
 }
 
-const sizeClasses = { xs: "size-5", sm: "size-6", lg: "size-8" };
-const textClasses = { xs: "text-[9px]", sm: "text-[10px]", lg: "text-xs" };
+const SIZE_CLASSES = { xs: "size-5", sm: "size-6", lg: "size-8" };
+const TEXT_CLASSES = { xs: "text-[9px]", sm: "text-[10px]", lg: "text-xs" };
 
 type UserAvatarProps = {
   name: string;
@@ -48,11 +48,11 @@ export function UserAvatar({
   decorative,
 }: UserAvatarProps) {
   return (
-    <Avatar aria-hidden={decorative || undefined} className={cn(sizeClasses[size], className)}>
+    <Avatar aria-hidden={decorative || undefined} className={cn(SIZE_CLASSES[size], className)}>
       {image && <AvatarImage src={image} alt="" />}
       <AvatarFallback
         style={{ backgroundColor: color ?? colorOf(name) }}
-        className={cn("font-semibold tracking-[0.02em] text-white", textClasses[size])}
+        className={cn("font-semibold tracking-[0.02em] text-white", TEXT_CLASSES[size])}
       >
         {initialsOf(name)}
       </AvatarFallback>

@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 type SidebarProps = {
   current: OrganizationOption;
   organizations: OrganizationOption[];
-  // projects: { id: string; name: string; color: string }[];
+  projects: { id: string; name: string; color: string }[];
   user: {
     name: string;
     email: string;
@@ -16,7 +16,7 @@ type SidebarProps = {
   className?: string;
 };
 
-export function Sidebar({ current, organizations, user, className }: SidebarProps) {
+export function Sidebar({ current, organizations, projects, user, className }: SidebarProps) {
   return (
     <aside
       className={cn(
@@ -32,7 +32,7 @@ export function Sidebar({ current, organizations, user, className }: SidebarProp
           orgSlug={current.slug}
           memberCount={current.memberCount}
           role={current.role}
-          // projects={projects}
+          projects={projects}
         />
       </div>
       <div className="border-t border-border p-2">

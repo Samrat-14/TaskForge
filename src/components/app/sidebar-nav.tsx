@@ -31,13 +31,13 @@ type SidebarNavProps = {
   orgSlug: string;
   memberCount: number;
   role: string;
-  // projects: { id: string; name: string; color: string }[];
+  projects: { id: string; name: string; color: string }[];
 };
 
-export function SidebarNav({ orgSlug, memberCount, role }: SidebarNavProps) {
+export function SidebarNav({ orgSlug, memberCount, role, projects }: SidebarNavProps) {
   const pathname = usePathname();
-  // const searchParams = useSearchParams();
-  // const currentProject = pathname.endsWith("/board") ? searchParams.get("project") : null;
+  const searchParams = useSearchParams();
+  const currentProject = pathname.endsWith("/board") ? searchParams.get("project") : null;
   const base = `/${orgSlug}`;
 
   const items: NavItem[] = [
@@ -46,7 +46,7 @@ export function SidebarNav({ orgSlug, memberCount, role }: SidebarNavProps) {
       label: "Projects",
       path: `${base}/projects`,
       icon: FolderIcon,
-      // count: projects.length,
+      count: projects.length,
     },
     { label: "Board", path: `${base}/board`, icon: KanbanIcon },
     {
@@ -115,14 +115,14 @@ export function SidebarNav({ orgSlug, memberCount, role }: SidebarNavProps) {
           </Link>
         );
       })}
-      {/* <div className="px-2 pt-3.5 pb-1 text-[11px] font-medium text-muted-foreground">Projects</div>
+      <div className="px-2 pt-3.5 pb-1 text-[11px] font-medium text-muted-foreground">Projects</div>
       {projects.map((project) => (
         <Link
           key={project.id}
           href={`${base}/board?project=${project.id}`}
           aria-current={currentProject === project.id ? "page" : undefined}
           className={cn(
-            "flex h-8 items-center gap-[9px] rounded-md px-2 font-medium text-foreground-secondary hover:bg-muted hover:text-foreground",
+            "flex h-8 items-center gap-2.25 rounded-md px-2 font-medium text-foreground-secondary hover:bg-muted hover:text-foreground",
             currentProject === project.id &&
               "bg-card text-foreground shadow-xs ring-1 ring-border ring-inset hover:bg-card",
           )}
@@ -133,10 +133,10 @@ export function SidebarNav({ orgSlug, memberCount, role }: SidebarNavProps) {
           />
           <span className="truncate">{project.name}</span>
         </Link>
-      ))} */}
-      {/* {projects.length === 0 && (
+      ))}
+      {projects.length === 0 && (
         <div className="px-2 py-1 text-xs text-muted-foreground">No projects yet</div>
-      )} */}
+      )}
     </nav>
   );
 }

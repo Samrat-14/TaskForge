@@ -9,7 +9,7 @@ import { getMembership, getMemberships, ROLE_LABELS } from "@/lib/organizations"
 // import { getMyTasks } from "@/lib/dashboard";
 // import { timeAgo } from "@/lib/format";
 // import { getNotifications } from "@/lib/notifications";
-// import { getSidebarProjects } from "@/lib/projects";
+import { getSidebarProjects } from "@/lib/projects";
 import { requireSession } from "@/lib/session";
 // import { formatTaskKey } from "@/lib/statuses";
 
@@ -18,7 +18,7 @@ export default async function OrganizationLayout({ children, params }: LayoutPro
   const { organization, userId, role } = await getMembership(orgSlug);
   const memberships = await getMemberships(userId);
   const { user } = await requireSession();
-  // const projects = await getSidebarProjects(organization.id);
+  const projects = await getSidebarProjects(organization.id);
   // const myTasks = await getMyTasks(organization.id, userId);
   // const notifications = await getNotifications(organization, user, role);
 
@@ -40,7 +40,7 @@ export default async function OrganizationLayout({ children, params }: LayoutPro
       <Sidebar
         current={current}
         organizations={organizations}
-        // projects={projects}
+        projects={projects}
         user={user}
         className="max-[820px]:hidden"
       />
