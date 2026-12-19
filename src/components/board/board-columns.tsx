@@ -5,6 +5,7 @@
 
 // import { AddTaskForm } from "@/components/board/add-task-form";
 // import { SortableTaskCard } from "@/components/board/sortable-task-card";
+import { TaskCard } from "@/components/board/task-card";
 import type { BoardTask } from "@/lib/board";
 import type { BoardStatus } from "@/lib/statuses";
 import { cn } from "@/lib/utils";
@@ -74,7 +75,7 @@ import { cn } from "@/lib/utils";
 type BoardColumnsProps = {
   statuses: BoardStatus[];
   tasks: BoardTask[];
-  // taskPrefix: string | null;
+  taskPrefix: string | null;
   // orgSlug: string;
   // projectId: string;
   // canCreate: boolean;
@@ -84,7 +85,7 @@ type BoardColumnsProps = {
 export function BoardColumns({
   statuses,
   tasks,
-  // taskPrefix,
+  taskPrefix,
   // orgSlug,
   // projectId,
   // canCreate,
@@ -121,12 +122,7 @@ export function BoardColumns({
             </div>
             <div className="flex min-h-16 flex-col gap-2 overflow-y-auto px-2 pb-2">
               {columnTasks.map((task) => (
-                <article
-                  key={task.id}
-                  className="rounded-md border border-border bg-card p-2.5 shadow-xs"
-                >
-                  {task.title}
-                </article>
+                <TaskCard key={task.id} task={task} taskPrefix={taskPrefix} />
               ))}
               {columnTasks.length === 0 && (
                 <div className="rounded-md border border-dashed border-input px-2 py-4.5 text-center text-xs text-muted-foreground">

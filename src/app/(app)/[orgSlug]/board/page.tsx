@@ -1,9 +1,8 @@
 import { KanbanIcon } from "lucide-react";
 import { redirect } from "next/navigation";
 
-import { BoardColumns } from "@/components/board/board-columns";
 import { BoardHeader } from "@/components/board/board-header";
-// import { BoardView } from "@/components/board/board-view";
+import { BoardView } from "@/components/board/board-view";
 // import { NewTaskButton } from "@/components/board/new-task-button";
 // import { StatusEditor } from "@/components/board/status-editor";
 // import { TaskDrawer } from "@/components/drawer/task-drawer";
@@ -25,9 +24,9 @@ export default async function BoardPage({ params, searchParams }: PageProps<"/[o
   const query = await searchParams;
   const project = query.project;
   const { organization, role } = await getMembership(orgSlug);
-  const organizationOwner = await getOrganizationOwner(organization.id);
+  // const organizationOwner = await getOrganizationOwner(organization.id);
   // const canCreate = can(role, { task: ["create"] });
-  // const { user } = await requireSession();
+  const { user } = await requireSession();
   const board = await getBoard(organization.id, typeof project === "string" ? project : undefined);
 
   if (!board) {
@@ -67,46 +66,42 @@ export default async function BoardPage({ params, searchParams }: PageProps<"/[o
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex flex-col gap-3 border-b border-border px-6 pt-4 pb-3">
-        <BoardHeader board={board} />
-      </div>
-      <BoardColumns statuses={board.statuses} tasks={board.tasks} />
-      {/* <BoardView
+      <BoardView
         header={
           <BoardHeader
             board={board}
-            actions={
-              <>
-                <StatusEditor
-                  orgSlug={orgSlug}
-                  projectId={board.project.id}
-                  statuses={board.statuses}
-                  counts={counts}
-                  allowed={can(role, { board: ["customize"] })}
-                  organizationName={organization.name}
-                  roleLabel={roleLabels[role]}
-                  owner={organizationOwner}
-                />
-                <NewTaskButton
-                  orgSlug={orgSlug}
-                  projectId={board.project.id}
-                  statuses={board.statuses}
-                  allowed={canCreate}
-                  organizationName={organization.name}
-                  roleLabel={roleLabels[role]}
-                  owner={organizationOwner}
-                />
-              </>
-            }
+            // actions={
+            //   <>
+            //     <StatusEditor
+            //       orgSlug={orgSlug}
+            //       projectId={board.project.id}
+            //       statuses={board.statuses}
+            //       counts={counts}
+            //       allowed={can(role, { board: ["customize"] })}
+            //       organizationName={organization.name}
+            //       roleLabel={roleLabels[role]}
+            //       owner={organizationOwner}
+            //     />
+            //     <NewTaskButton
+            //       orgSlug={orgSlug}
+            //       projectId={board.project.id}
+            //       statuses={board.statuses}
+            //       allowed={canCreate}
+            //       organizationName={organization.name}
+            //       roleLabel={roleLabels[role]}
+            //       owner={organizationOwner}
+            //     />
+            //   </>
+            // }
           />
         }
         board={board}
         taskPrefix={organization.taskPrefix}
         currentUserId={user.id}
         initialMine={query.mine === "1"}
-        orgSlug={orgSlug}
-        canCreate={canCreate}
-      /> */}
+        // orgSlug={orgSlug}
+        // canCreate={canCreate}
+      />
       {/* <TaskDrawer
         task={task}
         taskKey={taskKey.toUpperCase()}
