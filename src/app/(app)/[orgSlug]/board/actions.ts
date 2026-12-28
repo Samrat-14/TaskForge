@@ -81,59 +81,60 @@ export async function createTask(
   return { success: true };
 }
 
-// export async function moveTask(
-//   orgSlug: string,
-//   taskId: string,
-//   statusKey: string,
-//   position?: number,
-// ) {
-//   const { organization, userId } = await getMembership(orgSlug);
+export async function moveTask(
+  orgSlug: string,
+  taskId: string,
+  statusKey: string,
+  position?: number,
+) {
+  const { organization, userId } = await getMembership(orgSlug);
 
-//   const task = await db.task.findFirst({
-//     where: { id: taskId, organizationId: organization.id },
-//     include: { project: true },
-//   });
-//   const statuses = task ? parseStatuses(task.project.statuses) : [];
-//   const column = statuses.find((status) => status.key === statusKey);
-//   if (!task || !column) {
-//     return { ok: false };
-//   }
+  const task = await db.task.findFirst({
+    where: { id: taskId, organizationId: organization.id },
+    include: { project: true },
+  });
+  const statuses = task ? parseStatuses(task.project.statuses) : [];
+  const column = statuses.find((status) => status.key === statusKey);
+  if (!task || !column) {
+    return { ok: false };
+  }
 
-//   const isLastColumn = statuses[statuses.length - 1].key === statusKey;
-//   let newPosition = position;
-//   if (newPosition === undefined) {
-//     const lastTask = await db.task.findFirst({
-//       where: { projectId: task.projectId, statusKey },
-//       orderBy: { position: "desc" },
-//     });
-//     newPosition = (lastTask?.position ?? 0) + 1;
-//   }
-//   await db.task.update({
-//     where: { id: task.id },
-//     data: {
-//       statusKey,
-//       position: newPosition,
-//       completedAt: isLastColumn ? (task.completedAt ?? new Date()) : null,
-//     },
-//   });
+  const isLastColumn = statuses[statuses.length - 1].key === statusKey;
+  // let newPosition = position;
+  // if (newPosition === undefined) {
+  //   const lastTask = await db.task.findFirst({
+  //     where: { projectId: task.projectId, statusKey },
+  //     orderBy: { position: "desc" },
+  //   });
+  //   newPosition = (lastTask?.position ?? 0) + 1;
+  // }
+  await db.task.update({
+    where: { id: task.id },
+    data: {
+      statusKey,
+      // position: newPosition,
+      position,
+      completedAt: isLastColumn ? (task.completedAt ?? new Date()) : null,
+    },
+  });
 
-//   if (task.statusKey !== statusKey) {
-//     await db.activity.create({
-//       data: {
-//         organizationId: organization.id,
-//         taskId: task.id,
-//         actorId: userId,
-//         type: isLastColumn ? "COMPLETED" : "MOVED",
-//         verb: isLastColumn ? "completed" : "moved",
-//         target: formatTaskKey(organization.taskPrefix, task.number),
-//         detail: isLastColumn ? "" : `to ${column.name}`,
-//       },
-//     });
-//   }
+  if (task.statusKey !== statusKey) {
+    await db.activity.create({
+      data: {
+        organizationId: organization.id,
+        taskId: task.id,
+        actorId: userId,
+        type: isLastColumn ? "COMPLETED" : "MOVED",
+        verb: isLastColumn ? "completed" : "moved",
+        target: formatTaskKey(organization.taskPrefix, task.number),
+        detail: isLastColumn ? "" : `to ${column.name}`,
+      },
+    });
+  }
 
-//   revalidatePath(`/${orgSlug}`, "layout");
-//   return { ok: true };
-// }
+  revalidatePath(`/${orgSlug}`, "layout");
+  return { ok: true };
+}
 
 // export async function saveStatuses(orgSlug: string, projectId: string, statuses: BoardStatus[]) {
 //   const membership = await requirePermission(orgSlug, {

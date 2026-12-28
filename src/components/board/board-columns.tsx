@@ -1,76 +1,75 @@
 "use client";
 
-// import { useDroppable } from "@dnd-kit/core";
-// import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { useDroppable } from "@dnd-kit/core";
+import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 
 import { AddTaskForm } from "@/components/board/add-task-form";
-// import { SortableTaskCard } from "@/components/board/sortable-task-card";
-import { TaskCard } from "@/components/board/task-card";
+import { SortableTaskCard } from "@/components/board/sortable-task-card";
 import type { BoardTask } from "@/lib/board";
 import type { BoardStatus } from "@/lib/statuses";
 import { cn } from "@/lib/utils";
 
-// type BoardColumnProps = {
-//   status: BoardStatus;
-//   tasks: BoardTask[];
-//   taskPrefix: string | null;
-//   orgSlug: string;
-//   projectId: string;
-//   canCreate: boolean;
-//   onOpenTask: (task: BoardTask) => void;
-// };
+type BoardColumnProps = {
+  status: BoardStatus;
+  tasks: BoardTask[];
+  taskPrefix: string | null;
+  orgSlug: string;
+  projectId: string;
+  canCreate: boolean;
+  onOpenTask: (task: BoardTask) => void;
+};
 
-// function BoardColumn({
-//   status,
-//   tasks,
-//   taskPrefix,
-//   orgSlug,
-//   projectId,
-//   canCreate,
-//   onOpenTask,
-// }: BoardColumnProps) {
-//   const { setNodeRef, isOver } = useDroppable({ id: `column:${status.key}` });
+function BoardColumn({
+  status,
+  tasks,
+  taskPrefix,
+  orgSlug,
+  projectId,
+  canCreate,
+  onOpenTask,
+}: BoardColumnProps) {
+  const { setNodeRef, isOver } = useDroppable({ id: `column:${status.key}` });
 
-//   return (
-//     <section
-//       ref={setNodeRef}
-//       aria-label={status.name}
-//       className={cn(
-//         "flex max-h-full w-[290px] shrink-0 flex-col rounded-lg border border-border bg-subtle",
-//         isOver && "border-primary bg-primary-soft",
-//       )}
-//     >
-//       <div className="flex items-center gap-2 px-3 py-2.5 text-xs font-semibold">
-//         <span className="size-[9px] rounded-full" style={{ backgroundColor: status.color }} />
-//         <span className="grow">{status.name}</span>
-//         <span className="font-medium text-muted-foreground tabular-nums">{tasks.length}</span>
-//       </div>
-//       <div className="flex min-h-16 flex-col gap-2 overflow-y-auto px-2 pb-2">
-//         <SortableContext
-//           items={tasks.map((task) => task.id)}
-//           strategy={verticalListSortingStrategy}
-//         >
-//           {tasks.map((task) => (
-//             <SortableTaskCard
-//               key={task.id}
-//               task={task}
-//               taskPrefix={taskPrefix}
-//               onOpen={() => onOpenTask(task)}
-//             />
-//           ))}
-//         </SortableContext>
-//         {tasks.length === 0 && (
-//           <div className="rounded-md border border-dashed border-input px-2 py-[18px] text-center text-xs text-muted-foreground">
-//             No tasks · drop here
-//           </div>
-//         )}
-//         {canCreate && (
-//           <AddTaskForm orgSlug={orgSlug} projectId={projectId} statusKey={status.key} />
-//         )}
-//       </div>
-//     </section>
-//   );
-// }
+  return (
+    <section
+      ref={setNodeRef}
+      aria-label={status.name}
+      className={cn(
+        "flex max-h-full w-72.5 shrink-0 flex-col rounded-lg border border-border bg-subtle",
+        isOver && "border-primary bg-primary-soft",
+      )}
+    >
+      <div className="flex items-center gap-2 px-3 py-2.5 text-xs font-semibold">
+        <span className="size-2.25 rounded-full" style={{ backgroundColor: status.color }} />
+        <span className="grow">{status.name}</span>
+        <span className="font-medium text-muted-foreground tabular-nums">{tasks.length}</span>
+      </div>
+      <div className="flex min-h-16 flex-col gap-2 overflow-y-auto px-2 pb-2">
+        <SortableContext
+          items={tasks.map((task) => task.id)}
+          strategy={verticalListSortingStrategy}
+        >
+          {tasks.map((task) => (
+            <SortableTaskCard
+              key={task.id}
+              task={task}
+              taskPrefix={taskPrefix}
+              onOpen={() => onOpenTask(task)}
+            />
+          ))}
+        </SortableContext>
+        {tasks.length === 0 && (
+          <div className="rounded-md border border-dashed border-input px-2 py-4.5 text-center text-xs text-muted-foreground">
+            No tasks · drop here
+          </div>
+        )}
+        {canCreate && (
+          <AddTaskForm orgSlug={orgSlug} projectId={projectId} statusKey={status.key} />
+        )}
+      </div>
+    </section>
+  );
+}
 
 type BoardColumnsProps = {
   statuses: BoardStatus[];
@@ -79,7 +78,7 @@ type BoardColumnsProps = {
   orgSlug: string;
   projectId: string;
   canCreate: boolean;
-  // onOpenTask: (task: BoardTask) => void;
+  onOpenTask: (task: BoardTask) => void;
 };
 
 export function BoardColumns({
@@ -89,11 +88,11 @@ export function BoardColumns({
   orgSlug,
   projectId,
   canCreate,
-  // onOpenTask,
+  onOpenTask,
 }: BoardColumnsProps) {
   return (
     <div className="flex min-h-0 flex-1 items-start gap-3 overflow-x-auto px-6 py-4">
-      {/* {statuses.map((status) => (
+      {statuses.map((status) => (
         <BoardColumn
           key={status.key}
           status={status}
@@ -104,38 +103,7 @@ export function BoardColumns({
           canCreate={canCreate}
           onOpenTask={onOpenTask}
         />
-      ))} */}
-      {statuses.map((status) => {
-        const columnTasks = tasks.filter((task) => task.statusKey === status.key);
-        return (
-          <section
-            key={status.key}
-            aria-label={status.name}
-            className="flex max-h-full w-72.5 shrink-0 flex-col rounded-lg border border-border bg-subtle"
-          >
-            <div className="flex items-center gap-2 px-3 py-2.5 text-xs font-semibold">
-              <span className="size-2.25 rounded-full" style={{ backgroundColor: status.color }} />
-              <span className="grow">{status.name}</span>
-              <span className="font-medium text-muted-foreground tabular-nums">
-                {columnTasks.length}
-              </span>
-            </div>
-            <div className="flex min-h-16 flex-col gap-2 overflow-y-auto px-2 pb-2">
-              {columnTasks.map((task) => (
-                <TaskCard key={task.id} task={task} taskPrefix={taskPrefix} />
-              ))}
-              {columnTasks.length === 0 && (
-                <div className="rounded-md border border-dashed border-input px-2 py-4.5 text-center text-xs text-muted-foreground">
-                  No tasks yet
-                </div>
-              )}
-              {canCreate && (
-                <AddTaskForm orgSlug={orgSlug} projectId={projectId} statusKey={status.key} />
-              )}
-            </div>
-          </section>
-        );
-      })}
+      ))}
     </div>
   );
 }

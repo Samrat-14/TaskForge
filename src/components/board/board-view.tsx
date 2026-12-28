@@ -1,24 +1,24 @@
 "use client";
 
-// import {
-//   DndContext,
-//   DragOverlay,
-//   KeyboardSensor,
-//   PointerSensor,
-//   closestCorners,
-//   useSensor,
-//   useSensors,
-//   type DragEndEvent,
-//   type DragOverEvent,
-//   type DragStartEvent,
-// } from "@dnd-kit/core";
-// import { arrayMove, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
+import {
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  closestCorners,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragOverEvent,
+  type DragStartEvent,
+} from "@dnd-kit/core";
+import { arrayMove, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { ChevronDownIcon, SearchIcon, UserIcon, XIcon } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
-// import { toast } from "sonner";
+import { toast } from "sonner";
 
-// import { moveTask } from "@/app/(app)/[orgSlug]/board/actions";
+import { moveTask } from "@/app/(app)/[orgSlug]/board/actions";
 import type { Priority } from "@/generated/prisma/client";
 import { BoardColumns } from "@/components/board/board-columns";
 import { TaskCard } from "@/components/board/task-card";
@@ -64,11 +64,11 @@ export function BoardView({
   const [assigneeId, setAssigneeId] = useState("");
   const [priority, setPriority] = useState("");
   const [mine, setMine] = useState(initialMine);
-  // const [tasks, setTasks] = useState(board.tasks);
-  // const [serverTasks, setServerTasks] = useState(board.tasks);
-  // const [activeId, setActiveId] = useState<string | null>(null);
-  // const [snapshot, setSnapshot] = useState(board.tasks);
-  // const [, startTransition] = useTransition();
+  const [tasks, setTasks] = useState(board.tasks);
+  const [serverTasks, setServerTasks] = useState(board.tasks);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [snapshot, setSnapshot] = useState(board.tasks);
+  const [, startTransition] = useTransition();
   // const router = useRouter();
   // const pathname = usePathname();
   // const searchParams = useSearchParams();
@@ -79,96 +79,95 @@ export function BoardView({
   //   router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   // }
 
-  // if (board.tasks !== serverTasks) {
-  //   setServerTasks(board.tasks);
-  //   setTasks(board.tasks);
-  // }
+  if (board.tasks !== serverTasks) {
+    setServerTasks(board.tasks);
+    setTasks(board.tasks);
+  }
 
-  // const sensors = useSensors(
-  //   useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-  //   useSensor(KeyboardSensor, {
-  //     coordinateGetter: sortableKeyboardCoordinates,
-  //   }),
-  // );
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
+  );
 
-  // function columnOf(id: string) {
-  //   if (id.startsWith("column:")) {
-  //     return id.replace("column:", "");
-  //   }
-  //   return tasks.find((task) => task.id === id)?.statusKey;
-  // }
+  function columnOf(id: string) {
+    if (id.startsWith("column:")) {
+      return id.replace("column:", "");
+    }
+    return tasks.find((task) => task.id === id)?.statusKey;
+  }
 
-  // function handleDragStart(event: DragStartEvent) {
-  //   setActiveId(String(event.active.id));
-  //   setSnapshot(tasks);
-  // }
+  function handleDragStart(event: DragStartEvent) {
+    setActiveId(String(event.active.id));
+    setSnapshot(tasks);
+  }
 
-  // function handleDragOver(event: DragOverEvent) {
-  //   const { active, over } = event;
-  //   if (!over) return;
-  //   const fromColumn = columnOf(String(active.id));
-  //   const toColumn = columnOf(String(over.id));
-  //   if (!toColumn || fromColumn === toColumn) return;
+  function handleDragOver(event: DragOverEvent) {
+    const { active, over } = event;
+    if (!over) return;
+    const fromColumn = columnOf(String(active.id));
+    const toColumn = columnOf(String(over.id));
+    if (!toColumn || fromColumn === toColumn) return;
 
-  //   setTasks((current) =>
-  //     current.map((task) => (task.id === active.id ? { ...task, statusKey: toColumn } : task)),
-  //   );
-  // }
+    setTasks((current) =>
+      current.map((task) => (task.id === active.id ? { ...task, statusKey: toColumn } : task)),
+    );
+  }
 
-  // function handleDragEnd(event: DragEndEvent) {
-  //   const { active, over } = event;
-  //   setActiveId(null);
-  //   if (!over) return;
+  function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event;
+    setActiveId(null);
+    if (!over) return;
 
-  //   const oldIndex = tasks.findIndex((task) => task.id === active.id);
-  //   const newIndex = tasks.findIndex((task) => task.id === over.id);
-  //   const reordered = newIndex === -1 ? tasks : arrayMove(tasks, oldIndex, newIndex);
+    const oldIndex = tasks.findIndex((task) => task.id === active.id);
+    const newIndex = tasks.findIndex((task) => task.id === over.id);
+    const reordered = newIndex === -1 ? tasks : arrayMove(tasks, oldIndex, newIndex);
 
-  //   const moved = reordered.find((task) => task.id === active.id);
-  //   const original = snapshot.find((task) => task.id === active.id);
-  //   if (!moved || !original) return;
+    const moved = reordered.find((task) => task.id === active.id);
+    const original = snapshot.find((task) => task.id === active.id);
+    if (!moved || !original) return;
 
-  //   const column = reordered.filter((task) => task.statusKey === moved.statusKey);
-  //   const index = column.findIndex((task) => task.id === moved.id);
-  //   const position = positionBetween(column[index - 1]?.position, column[index + 1]?.position);
+    const column = reordered.filter((task) => task.statusKey === moved.statusKey);
+    const index = column.findIndex((task) => task.id === moved.id);
+    const position = positionBetween(column[index - 1]?.position, column[index + 1]?.position);
 
-  //   if (original.statusKey === moved.statusKey && oldIndex === newIndex) {
-  //     return;
-  //   }
+    if (original.statusKey === moved.statusKey && oldIndex === newIndex) {
+      return;
+    }
 
-  //   setTasks(reordered.map((task) => (task.id === moved.id ? { ...task, position } : task)));
-  //   const before = snapshot;
-  //   startTransition(async () => {
-  //     const result = await moveTask(orgSlug, moved.id, moved.statusKey, position);
-  //     if (!result.ok) {
-  //       setTasks(before);
-  //       toast.error("Couldn't move the task. Try again.");
-  //       return;
-  //     }
-  //     if (original.statusKey !== moved.statusKey) {
-  //       const column = board.statuses.find((status) => status.key === moved.statusKey);
-  //       toast(`Moved "${moved.title}" to ${column?.name ?? "another column"}`, {
-  //         action: {
-  //           label: "Undo",
-  //           onClick: () => {
-  //             setTasks(before);
-  //             startTransition(async () => {
-  //               await moveTask(orgSlug, original.id, original.statusKey, original.position);
-  //             });
-  //           },
-  //         },
-  //       });
-  //     }
-  //   });
-  // }
+    setTasks(reordered.map((task) => (task.id === moved.id ? { ...task, position } : task)));
+    const before = snapshot;
+    startTransition(async () => {
+      const result = await moveTask(orgSlug, moved.id, moved.statusKey, position);
+      if (!result.ok) {
+        setTasks(before);
+        toast.error("Couldn't move the task. Try again.");
+        return;
+      }
+      if (original.statusKey !== moved.statusKey) {
+        const column = board.statuses.find((status) => status.key === moved.statusKey);
+        toast(`Moved "${moved.title}" to ${column?.name ?? "another column"}`, {
+          action: {
+            label: "Undo",
+            onClick: () => {
+              setTasks(before);
+              startTransition(async () => {
+                await moveTask(orgSlug, original.id, original.statusKey, original.position);
+              });
+            },
+          },
+        });
+      }
+    });
+  }
 
-  // const activeTask = tasks.find((task) => task.id === activeId);
+  const activeTask = tasks.find((task) => task.id === activeId);
 
   const hasFilters = query !== "" || assigneeId !== "" || priority !== "" || mine;
   const search = query.trim().toLowerCase();
 
-  // const visibleTasks = tasks.filter((task) => {
-  const visibleTasks = board.tasks.filter((task) => {
+  const visibleTasks = tasks.filter((task) => {
     const key = formatTaskKey(taskPrefix, task.number).toLowerCase();
     if (search && !task.title.toLowerCase().includes(search) && !key.includes(search)) {
       return false;
@@ -267,34 +266,35 @@ export function BoardView({
               Clear
             </Button>
           )}
-          {/* <span className="grow" />
-          <span className="text-xs text-muted-foreground">Drag cards between columns</span> */}
+          <span className="grow" />
+          <span className="text-xs text-muted-foreground">Drag cards between columns</span>
         </div>
       </div>
-      {/* <DndContext
+      <DndContext
         sensors={sensors}
         collisionDetection={closestCorners}
         onDragStart={handleDragStart}
         onDragOver={handleDragOver}
         onDragEnd={handleDragEnd}
-      > */}
-      <BoardColumns
-        statuses={board.statuses}
-        tasks={visibleTasks}
-        taskPrefix={taskPrefix}
-        orgSlug={orgSlug}
-        projectId={board.project.id}
-        canCreate={canCreate}
-        // onOpenTask={openTask}
-      />
-      {/* <DragOverlay>
+      >
+        <BoardColumns
+          statuses={board.statuses}
+          tasks={visibleTasks}
+          taskPrefix={taskPrefix}
+          orgSlug={orgSlug}
+          projectId={board.project.id}
+          canCreate={canCreate}
+          // onOpenTask={openTask}
+          onOpenTask={() => {}}
+        />
+        <DragOverlay>
           {activeTask && (
             <div className="rotate-1 cursor-grabbing shadow-lg">
               <TaskCard task={activeTask} taskPrefix={taskPrefix} />
             </div>
           )}
         </DragOverlay>
-      </DndContext> */}
+      </DndContext>
     </>
   );
 }
