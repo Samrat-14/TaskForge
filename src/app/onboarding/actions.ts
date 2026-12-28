@@ -11,7 +11,7 @@ import { db } from "@/lib/db";
 // import { requirePermission, roleLabels } from "@/lib/organizations";
 import { requireSession } from "@/lib/session";
 import { slugify, taskPrefixFor } from "@/lib/slug";
-// import { templates, type TemplateKey } from "@/lib/templates";
+import { TEMPLATES, type TemplateKey } from "@/lib/templates";
 import { createOrganizationSchema } from "@/lib/validations/organization";
 // import { inviteSchema } from "@/lib/validations/team";
 
@@ -31,7 +31,7 @@ export async function createOrganization(
   const result = createOrganizationSchema.safeParse({
     name,
     logo: String(formData.get("logo") ?? ""),
-    // template: String(formData.get("template") ?? "empty"),
+    template: String(formData.get("template") ?? "empty"),
   });
   if (!result.success) {
     return { name, errors: z.flattenError(result.error).fieldErrors };
@@ -42,7 +42,7 @@ export async function createOrganization(
     return { name, errors: { name: ["Use at least one letter or number"] } };
   }
 
-  // let organizationId = "";
+  let organizationId = "";
   try {
     const organization = await auth.api.createOrganization({
       body: {
@@ -53,7 +53,7 @@ export async function createOrganization(
       },
       headers: await headers(),
     });
-    // organizationId = organization?.id ?? "";
+    organizationId = organization?.id ?? "";
   } catch (error) {
     if (error instanceof APIError) {
       return {
@@ -64,54 +64,54 @@ export async function createOrganization(
     throw error;
   }
 
-  // if (organizationId) {
-  //   await createStarterProject(organizationId, user.id, result.data.template);
-  // }
+  if (organizationId) {
+    await createStarterProject(organizationId, user.id, result.data.template);
+  }
 
   // redirect(`/onboarding/${slug}/invite`);
   redirect(`/onboarding/${slug}/done`);
 }
 
-// async function createStarterProject(
-//   organizationId: string,
-//   userId: string,
-//   templateKey: TemplateKey,
-// ) {
-//   const template = templates[templateKey];
-//   if (template.statuses.length === 0) {
-//     return;
-//   }
+async function createStarterProject(
+  organizationId: string,
+  userId: string,
+  templateKey: TemplateKey,
+) {
+  const template = TEMPLATES[templateKey];
+  if (template.statuses.length === 0) {
+    return;
+  }
 
-//   const project = await db.project.create({
-//     data: {
-//       organizationId,
-//       name: template.title,
-//       client: template.client,
-//       color: "#2563EB",
-//       statuses: template.statuses,
-//       ownerId: userId,
-//       dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-//     },
-//   });
+  const project = await db.project.create({
+    data: {
+      organizationId,
+      name: template.title,
+      client: template.client,
+      color: "#2563EB",
+      statuses: template.statuses,
+      ownerId: userId,
+      dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+    },
+  });
 
-//   for (const [index, task] of template.tasks.entries()) {
-//     const { taskCounter } = await db.organization.update({
-//       where: { id: organizationId },
-//       data: { taskCounter: { increment: 1 } },
-//     });
-//     await db.task.create({
-//       data: {
-//         organizationId,
-//         projectId: project.id,
-//         number: taskCounter,
-//         title: task.title,
-//         statusKey: task.statusKey,
-//         position: index + 1,
-//         assigneeId: userId,
-//       },
-//     });
-//   }
-// }
+  for (const [index, task] of template.tasks.entries()) {
+    const { taskCounter } = await db.organization.update({
+      where: { id: organizationId },
+      data: { taskCounter: { increment: 1 } },
+    });
+    await db.task.create({
+      data: {
+        organizationId,
+        projectId: project.id,
+        number: taskCounter,
+        title: task.title,
+        statusKey: task.statusKey,
+        position: index + 1,
+        assigneeId: userId,
+      },
+    });
+  }
+}
 
 // export type InviteTeamState = {
 //   message?: string;

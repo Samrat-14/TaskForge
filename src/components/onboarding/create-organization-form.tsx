@@ -9,7 +9,7 @@ import { ImageUpload } from "@/components/image-upload";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { slugify } from "@/lib/slug";
-// import { templateKeys, templates } from "@/lib/templates";
+import { TEMPLATE_KEYS, TEMPLATES } from "@/lib/templates";
 
 const initialState: CreateOrganizationState = {};
 
@@ -66,14 +66,14 @@ export function CreateOrganizationForm() {
             )}
           </div>
 
-          {/* <fieldset className="flex flex-col gap-2">
+          <fieldset className="flex flex-col gap-2">
             <legend className="mb-2 text-[13px] font-medium text-foreground-secondary">
               Start with
             </legend>
-            {templateKeys.map((key) => (
+            {TEMPLATE_KEYS.map((key) => (
               <label
                 key={key}
-                className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-border bg-card px-3 py-2.5 shadow-xs hover:border-input has-[:checked]:border-primary has-[:checked]:bg-primary-soft has-[:checked]:ring-1 has-[:checked]:ring-primary"
+                className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-border bg-card px-3 py-2.5 shadow-xs hover:border-input has-checked:border-primary has-checked:bg-primary-soft has-checked:ring-1 has-checked:ring-primary"
               >
                 <input
                   type="radio"
@@ -83,14 +83,14 @@ export function CreateOrganizationForm() {
                   className="size-4 shrink-0 appearance-none rounded-full border border-input bg-card checked:border-primary checked:bg-primary checked:shadow-[inset_0_0_0_3px_var(--color-card)]"
                 />
                 <span>
-                  <span className="block font-semibold">{templates[key].title}</span>
+                  <span className="block font-semibold">{TEMPLATES[key].title}</span>
                   <span className="mt-0.5 block text-xs text-muted-foreground">
-                    {templates[key].description}
+                    {TEMPLATES[key].description}
                   </span>
                 </span>
               </label>
             ))}
-          </fieldset> */}
+          </fieldset>
           {state.message && (
             <p role="alert" className="text-[13px] text-destructive-text">
               {state.message}

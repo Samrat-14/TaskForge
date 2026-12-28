@@ -136,62 +136,62 @@ export async function moveTask(
   return { ok: true };
 }
 
-// export async function saveStatuses(orgSlug: string, projectId: string, statuses: BoardStatus[]) {
-//   const membership = await requirePermission(orgSlug, {
-//     board: ["customize"],
-//   });
-//   const { organization } = membership;
+export async function saveStatuses(orgSlug: string, projectId: string, statuses: BoardStatus[]) {
+  const membership = await requirePermission(orgSlug, {
+    board: ["customize"],
+  });
+  const { organization } = membership;
 
-//   const result = statusesSchema
-//     .min(1, "A board needs at least one column")
-//     .max(8, "A board can have at most 8 columns")
-//     .safeParse(statuses);
-//   if (!result.success) {
-//     return { error: result.error.issues[0].message };
-//   }
-//   const names = result.data.map((status) => status.name.trim());
-//   if (names.some((name) => name === "")) {
-//     return { error: "Every column needs a name" };
-//   }
+  const result = statusesSchema
+    .min(1, "A board needs at least one column")
+    .max(8, "A board can have at most 8 columns")
+    .safeParse(statuses);
+  if (!result.success) {
+    return { error: result.error.issues[0].message };
+  }
+  const names = result.data.map((status) => status.name.trim());
+  if (names.some((name) => name === "")) {
+    return { error: "Every column needs a name" };
+  }
 
-//   const project = await db.project.findFirst({
-//     where: { id: projectId, organizationId: organization.id },
-//   });
-//   if (!project) {
-//     return { error: "Project not found" };
-//   }
+  const project = await db.project.findFirst({
+    where: { id: projectId, organizationId: organization.id },
+  });
+  if (!project) {
+    return { error: "Project not found" };
+  }
 
-//   const keptKeys = result.data.map((status) => status.key);
-//   const orphaned = await db.task.count({
-//     where: { projectId, statusKey: { notIn: keptKeys } },
-//   });
-//   if (orphaned > 0) {
-//     return { error: "Move the tasks out of a column before deleting it" };
-//   }
+  const keptKeys = result.data.map((status) => status.key);
+  const orphaned = await db.task.count({
+    where: { projectId, statusKey: { notIn: keptKeys } },
+  });
+  if (orphaned > 0) {
+    return { error: "Move the tasks out of a column before deleting it" };
+  }
 
-//   const before = parseStatuses(project.statuses);
-//   await db.$transaction(async (tx) => {
-//     await tx.project.update({
-//       where: { id: project.id },
-//       data: { statuses: result.data },
-//     });
-//     await audit(tx, membership, {
-//       category: "PROJECTS",
-//       action: "board.statuses_updated",
-//       description: `Updated the statuses of ${project.name}`,
-//       changes: [
-//         {
-//           field: "statuses",
-//           before: before.map((status) => status.name).join(", "),
-//           after: names.join(", "),
-//         },
-//       ],
-//     });
-//   });
+  const before = parseStatuses(project.statuses);
+  await db.$transaction(async (tx) => {
+    await tx.project.update({
+      where: { id: project.id },
+      data: { statuses: result.data },
+    });
+    // await audit(tx, membership, {
+    //   category: "PROJECTS",
+    //   action: "board.statuses_updated",
+    //   description: `Updated the statuses of ${project.name}`,
+    //   changes: [
+    //     {
+    //       field: "statuses",
+    //       before: before.map((status) => status.name).join(", "),
+    //       after: names.join(", "),
+    //     },
+    //   ],
+    // });
+  });
 
-//   revalidatePath(`/${orgSlug}/board`);
-//   return { error: null };
-// }
+  revalidatePath(`/${orgSlug}/board`);
+  return { error: null };
+}
 
 // export async function updateTask(orgSlug: string, taskId: string, changes: TaskChanges) {
 //   const { organization, userId } = await requirePermission(orgSlug, {

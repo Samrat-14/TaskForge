@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { db } from "@/lib/db";
 import { getMembership } from "@/lib/organizations";
-// import { parseStatuses } from "@/lib/statuses";
+import { parseStatuses } from "@/lib/statuses";
 // import { getPendingInvitations } from "@/lib/team";
 
 export default async function OnboardingDonePage({
@@ -16,10 +16,10 @@ export default async function OnboardingDonePage({
 }: PageProps<"/onboarding/[orgSlug]/done">) {
   const { orgSlug } = await params;
   const { organization, role } = await getMembership(orgSlug);
-  // const project = await db.project.findFirst({
-  //   where: { organizationId: organization.id },
-  //   include: { _count: { select: { tasks: true } } },
-  // });
+  const project = await db.project.findFirst({
+    where: { organizationId: organization.id },
+    include: { _count: { select: { tasks: true } } },
+  });
   // const invitations = await getPendingInvitations(organization.id);
 
   return (
@@ -49,8 +49,8 @@ export default async function OnboardingDonePage({
                 </div>
               </div>
             </div>
-            {/* {project && (
-              <div className="flex min-h-[52px] items-center gap-2.5 border-t border-border px-4 py-2.5">
+            {project && (
+              <div className="flex min-h-13 items-center gap-2.5 border-t border-border px-4 py-2.5">
                 <CheckIcon className="size-4 text-success-text" />
                 <div className="grow">
                   <div className="font-semibold">{project.name}</div>
@@ -62,7 +62,7 @@ export default async function OnboardingDonePage({
                   </div>
                 </div>
               </div>
-            )} */}
+            )}
             {/* <div className="flex min-h-[52px] items-center gap-2.5 border-t border-border px-4 py-2.5">
               <CheckIcon className="size-4 text-success-text" />
               <div className="grow">

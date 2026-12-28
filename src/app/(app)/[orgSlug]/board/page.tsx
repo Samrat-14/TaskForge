@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { BoardHeader } from "@/components/board/board-header";
 import { BoardView } from "@/components/board/board-view";
 import { NewTaskButton } from "@/components/board/new-task-button";
-// import { StatusEditor } from "@/components/board/status-editor";
+import { StatusEditor } from "@/components/board/status-editor";
 // import { TaskDrawer } from "@/components/drawer/task-drawer";
 import { EmptyState } from "@/components/empty-state";
 import { getBoard } from "@/lib/board";
@@ -59,10 +59,10 @@ export default async function BoardPage({ params, searchParams }: PageProps<"/[o
   // const members = task ? await getOrganizationMembers(organization.id) : [];
   // const history = task ? await getTaskHistory(task.id) : [];
 
-  // const counts: Record<string, number> = {};
-  // for (const task of board.tasks) {
-  //   counts[task.statusKey] = (counts[task.statusKey] ?? 0) + 1;
-  // }
+  const counts: Record<string, number> = {};
+  for (const task of board.tasks) {
+    counts[task.statusKey] = (counts[task.statusKey] ?? 0) + 1;
+  }
 
   return (
     <div className="flex h-full flex-col">
@@ -72,16 +72,16 @@ export default async function BoardPage({ params, searchParams }: PageProps<"/[o
             board={board}
             actions={
               <>
-                {/* <StatusEditor
+                <StatusEditor
                   orgSlug={orgSlug}
                   projectId={board.project.id}
                   statuses={board.statuses}
                   counts={counts}
                   allowed={can(role, { board: ["customize"] })}
                   organizationName={organization.name}
-                  roleLabel={roleLabels[role]}
+                  roleLabel={ROLE_LABELS[role]}
                   owner={organizationOwner}
-                /> */}
+                />
                 <NewTaskButton
                   orgSlug={orgSlug}
                   projectId={board.project.id}
