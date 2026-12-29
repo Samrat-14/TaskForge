@@ -9,10 +9,10 @@ import { getMembership, requirePermission } from "@/lib/organizations";
 import { formatTaskKey, parseStatuses, statusesSchema, type BoardStatus } from "@/lib/statuses";
 import { formatShortDate } from "@/lib/format";
 import {
-  // commentSchema,
+  commentSchema,
   createTaskSchema,
-  // updateTaskSchema,
-  // type TaskChanges,
+  updateTaskSchema,
+  type TaskChanges,
 } from "@/lib/validations/task";
 
 export type CreateTaskState = {
@@ -100,20 +100,19 @@ export async function moveTask(
   }
 
   const isLastColumn = statuses[statuses.length - 1].key === statusKey;
-  // let newPosition = position;
-  // if (newPosition === undefined) {
-  //   const lastTask = await db.task.findFirst({
-  //     where: { projectId: task.projectId, statusKey },
-  //     orderBy: { position: "desc" },
-  //   });
-  //   newPosition = (lastTask?.position ?? 0) + 1;
-  // }
+  let newPosition = position;
+  if (newPosition === undefined) {
+    const lastTask = await db.task.findFirst({
+      where: { projectId: task.projectId, statusKey },
+      orderBy: { position: "desc" },
+    });
+    newPosition = (lastTask?.position ?? 0) + 1;
+  }
   await db.task.update({
     where: { id: task.id },
     data: {
       statusKey,
-      // position: newPosition,
-      position,
+      position: newPosition,
       completedAt: isLastColumn ? (task.completedAt ?? new Date()) : null,
     },
   });
@@ -193,188 +192,195 @@ export async function saveStatuses(orgSlug: string, projectId: string, statuses:
   return { error: null };
 }
 
-// export async function updateTask(orgSlug: string, taskId: string, changes: TaskChanges) {
-//   const { organization, userId } = await requirePermission(orgSlug, {
-//     task: ["update"],
-//   });
+export async function updateTask(orgSlug: string, taskId: string, changes: TaskChanges) {
+  const { organization, userId } = await requirePermission(orgSlug, {
+    task: ["update"],
+  });
 
-//   const result = updateTaskSchema.safeParse(changes);
-//   if (!result.success) {
-//     return { error: result.error.issues[0].message };
-//   }
-//   const data = result.data;
+  const result = updateTaskSchema.safeParse(changes);
+  if (!result.success) {
+    return { error: result.error.issues[0].message };
+  }
+  const data = result.data;
 
-//   const task = await db.task.findFirst({
-//     where: { id: taskId, organizationId: organization.id },
-//   });
-//   if (!task) {
-//     return { error: "Task not found" };
-//   }
+  const task = await db.task.findFirst({
+    where: { id: taskId, organizationId: organization.id },
+  });
+  if (!task) {
+    return { error: "Task not found" };
+  }
 
-//   let assigneeName = "";
-//   if (data.assigneeId) {
-//     const assignee = await db.member.findFirst({
-//       where: { organizationId: organization.id, userId: data.assigneeId },
-//       include: { user: true },
-//     });
-//     if (!assignee) {
-//       return { error: "That person isn't in this organization" };
-//     }
-//     assigneeName = assignee.user.name;
-//   }
+  let assigneeName = "";
+  if (data.assigneeId) {
+    const assignee = await db.member.findFirst({
+      where: { organizationId: organization.id, userId: data.assigneeId },
+      include: { user: true },
+    });
+    if (!assignee) {
+      return { error: "That person isn't in this organization" };
+    }
+    assigneeName = assignee.user.name;
+  }
 
-//   let dueDate: Date | null | undefined = undefined;
-//   if (data.dueDate === null) {
-//     dueDate = null;
-//   } else if (data.dueDate) {
-//     dueDate = new Date(`${data.dueDate}T12:00:00`);
-//   }
+  let dueDate: Date | null | undefined = undefined;
+  if (data.dueDate === null) {
+    dueDate = null;
+  } else if (data.dueDate) {
+    dueDate = new Date(`${data.dueDate}T12:00:00`);
+  }
 
-//   await db.task.update({
-//     where: { id: task.id },
-//     data: {
-//       title: data.title,
-//       description: data.description,
-//       priority: data.priority,
-//       assigneeId: data.assigneeId,
-//       dueDate,
-//       labels: data.labels,
-//     },
-//   });
+  await db.task.update({
+    where: { id: task.id },
+    data: {
+      title: data.title,
+      description: data.description,
+      priority: data.priority,
+      assigneeId: data.assigneeId,
+      dueDate,
+      labels: data.labels,
+    },
+  });
 
-//   const target = formatTaskKey(organization.taskPrefix, task.number);
-//   const activity = {
-//     organizationId: organization.id,
-//     taskId: task.id,
-//     actorId: userId,
-//     target,
-//   };
-//   if (data.assigneeId !== undefined) {
-//     await db.activity.create({
-//       data: {
-//         ...activity,
-//         type: "ASSIGNED",
-//         verb: data.assigneeId ? "assigned" : "unassigned",
-//         detail: data.assigneeId ? `to ${assigneeName}` : "",
-//       },
-//     });
-//   }
-//   if (data.priority) {
-//     await db.activity.create({
-//       data: {
-//         ...activity,
-//         type: "UPDATED",
-//         verb: "set the priority of",
-//         detail: `to ${data.priority.charAt(0)}${data.priority.slice(1).toLowerCase()}`,
-//       },
-//     });
-//   }
-//   if (dueDate !== undefined) {
-//     await db.activity.create({
-//       data: {
-//         ...activity,
-//         type: "UPDATED",
-//         verb: "changed the due date of",
-//         detail: dueDate ? `to ${formatShortDate(dueDate)}` : "to none",
-//       },
-//     });
-//   }
-//   if (data.description !== undefined) {
-//     await db.activity.create({
-//       data: {
-//         ...activity,
-//         type: "UPDATED",
-//         verb: "updated the description of",
-//         detail: "",
-//       },
-//     });
-//   }
-//   if (data.title) {
-//     await db.activity.create({
-//       data: { ...activity, type: "UPDATED", verb: "renamed", detail: "" },
-//     });
-//   }
+  const target = formatTaskKey(organization.taskPrefix, task.number);
+  const activity = {
+    organizationId: organization.id,
+    taskId: task.id,
+    actorId: userId,
+    target,
+  };
+  if (data.assigneeId !== undefined) {
+    await db.activity.create({
+      data: {
+        ...activity,
+        type: "ASSIGNED",
+        verb: data.assigneeId ? "assigned" : "unassigned",
+        detail: data.assigneeId ? `to ${assigneeName}` : "",
+      },
+    });
+  }
+  if (data.priority) {
+    await db.activity.create({
+      data: {
+        ...activity,
+        type: "UPDATED",
+        verb: "set the priority of",
+        detail: `to ${data.priority.charAt(0)}${data.priority.slice(1).toLowerCase()}`,
+      },
+    });
+  }
+  if (dueDate !== undefined) {
+    await db.activity.create({
+      data: {
+        ...activity,
+        type: "UPDATED",
+        verb: "changed the due date of",
+        detail: dueDate ? `to ${formatShortDate(dueDate)}` : "to none",
+      },
+    });
+  }
+  if (data.description !== undefined) {
+    await db.activity.create({
+      data: {
+        ...activity,
+        type: "UPDATED",
+        verb: "updated the description of",
+        detail: "",
+      },
+    });
+  }
+  if (data.title) {
+    await db.activity.create({
+      data: { ...activity, type: "UPDATED", verb: "renamed", detail: "" },
+    });
+  }
 
-//   revalidatePath(`/${orgSlug}`, "layout");
-//   return { error: null };
-// }
+  revalidatePath(`/${orgSlug}`, "layout");
+  return { error: null };
+}
 
-// export type CommentState = {
-//   error?: string;
-//   success?: boolean;
-// };
+export type CommentState = {
+  error?: string;
+  success?: boolean;
+};
 
-// export async function addComment(
-//   orgSlug: string,
-//   taskId: string,
-//   _previousState: CommentState,
-//   formData: FormData,
-// ): Promise<CommentState> {
-//   const { organization, userId } = await getMembership(orgSlug);
+export async function addComment(
+  orgSlug: string,
+  taskId: string,
+  _previousState: CommentState,
+  formData: FormData,
+): Promise<CommentState> {
+  const { organization, userId } = await getMembership(orgSlug);
 
-//   const result = commentSchema.safeParse({
-//     body: String(formData.get("body") ?? ""),
-//   });
-//   if (!result.success) {
-//     return { error: result.error.issues[0].message };
-//   }
+  const result = commentSchema.safeParse({
+    body: String(formData.get("body") ?? ""),
+  });
+  if (!result.success) {
+    return { error: result.error.issues[0].message };
+  }
 
-//   const task = await db.task.findFirst({
-//     where: { id: taskId, organizationId: organization.id },
-//   });
-//   if (!task) {
-//     return { error: "Task not found" };
-//   }
+  const task = await db.task.findFirst({
+    where: { id: taskId, organizationId: organization.id },
+  });
+  if (!task) {
+    return { error: "Task not found" };
+  }
 
-//   await db.activity.create({
-//     data: {
-//       organizationId: organization.id,
-//       taskId: task.id,
-//       actorId: userId,
-//       type: "COMMENTED",
-//       verb: "commented on",
-//       target: formatTaskKey(organization.taskPrefix, task.number),
-//       body: result.data.body,
-//     },
-//   });
+  await db.activity.create({
+    data: {
+      organizationId: organization.id,
+      taskId: task.id,
+      actorId: userId,
+      type: "COMMENTED",
+      verb: "commented on",
+      target: formatTaskKey(organization.taskPrefix, task.number),
+      body: result.data.body,
+    },
+  });
 
-//   revalidatePath(`/${orgSlug}`, "layout");
-//   return { success: true };
-// }
+  revalidatePath(`/${orgSlug}`, "layout");
+  return { success: true };
+}
 
-// export async function deleteTask(orgSlug: string, taskId: string) {
-//   const membership = await requirePermission(orgSlug, {
-//     task: ["delete"],
-//   });
-//   const { organization } = membership;
+export async function deleteTask(orgSlug: string, taskId: string) {
+  const membership = await requirePermission(orgSlug, {
+    task: ["delete"],
+  });
+  const { organization } = membership;
 
-//   const task = await db.task.findFirst({
-//     where: { id: taskId, organizationId: organization.id },
-//     include: { project: true },
-//   });
-//   if (!task) {
-//     return { ok: false };
-//   }
-//   const status = parseStatuses(task.project.statuses).find((item) => item.key === task.statusKey);
-//   const key = formatTaskKey(organization.taskPrefix, task.number);
+  const { count } = await db.task.deleteMany({
+    where: { id: taskId, organizationId: organization.id },
+  });
+  if (count === 0) {
+    return { ok: false };
+  }
 
-//   await db.$transaction(async (tx) => {
-//     await tx.task.delete({ where: { id: task.id } });
-//     await audit(tx, membership, {
-//       category: "TASKS",
-//       action: "task.deleted",
-//       description: `Deleted ${key} "${task.title}"`,
-//       changes: [
-//         { field: "title", before: task.title, after: "—" },
-//         {
-//           field: "status",
-//           before: status?.name ?? task.statusKey,
-//           after: "Deleted",
-//         },
-//       ],
-//     });
-//   });
+  // const task = await db.task.findFirst({
+  //   where: { id: taskId, organizationId: organization.id },
+  //   include: { project: true },
+  // });
+  // if (!task) {
+  //   return { ok: false };
+  // }
+  // const status = parseStatuses(task.project.statuses).find((item) => item.key === task.statusKey);
+  // const key = formatTaskKey(organization.taskPrefix, task.number);
 
-//   revalidatePath(`/${orgSlug}`, "layout");
-//   return { ok: true };
-// }
+  // await db.$transaction(async (tx) => {
+  //   await tx.task.delete({ where: { id: task.id } });
+  //   // await audit(tx, membership, {
+  //   //   category: "TASKS",
+  //   //   action: "task.deleted",
+  //   //   description: `Deleted ${key} "${task.title}"`,
+  //   //   changes: [
+  //   //     { field: "title", before: task.title, after: "—" },
+  //   //     {
+  //   //       field: "status",
+  //   //       before: status?.name ?? task.statusKey,
+  //   //       after: "Deleted",
+  //   //     },
+  //   //   ],
+  //   // });
+  // });
+
+  revalidatePath(`/${orgSlug}`, "layout");
+  return { ok: true };
+}

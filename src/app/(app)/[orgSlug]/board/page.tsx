@@ -5,7 +5,7 @@ import { BoardHeader } from "@/components/board/board-header";
 import { BoardView } from "@/components/board/board-view";
 import { NewTaskButton } from "@/components/board/new-task-button";
 import { StatusEditor } from "@/components/board/status-editor";
-// import { TaskDrawer } from "@/components/drawer/task-drawer";
+import { TaskDrawer } from "@/components/drawer/task-drawer";
 import { EmptyState } from "@/components/empty-state";
 import { getBoard } from "@/lib/board";
 import {
@@ -17,7 +17,7 @@ import {
 import { can } from "@/lib/permissions";
 import { requireSession } from "@/lib/session";
 import { parseStatuses } from "@/lib/statuses";
-// import { getTaskDetail, getTaskHistory } from "@/lib/tasks";
+import { getTaskDetail, getTaskHistory } from "@/lib/tasks";
 
 export default async function BoardPage({ params, searchParams }: PageProps<"/[orgSlug]/board">) {
   const { orgSlug } = await params;
@@ -51,13 +51,13 @@ export default async function BoardPage({ params, searchParams }: PageProps<"/[o
     redirect(`/${orgSlug}/board?${params.toString()}`);
   }
 
-  // const taskKey = typeof query.task === "string" ? query.task : "";
-  // const task = taskKey
-  //   ? await getTaskDetail(organization.id, organization.taskPrefix, taskKey)
-  //   : null;
+  const taskKey = typeof query.task === "string" ? query.task : "";
+  const task = taskKey
+    ? await getTaskDetail(organization.id, organization.taskPrefix, taskKey)
+    : null;
 
-  // const members = task ? await getOrganizationMembers(organization.id) : [];
-  // const history = task ? await getTaskHistory(task.id) : [];
+  const members = task ? await getOrganizationMembers(organization.id) : [];
+  const history = task ? await getTaskHistory(task.id) : [];
 
   const counts: Record<string, number> = {};
   for (const task of board.tasks) {
@@ -102,7 +102,7 @@ export default async function BoardPage({ params, searchParams }: PageProps<"/[o
         orgSlug={orgSlug}
         canCreate={canCreate}
       />
-      {/* <TaskDrawer
+      <TaskDrawer
         task={task}
         taskKey={taskKey.toUpperCase()}
         orgSlug={orgSlug}
@@ -112,7 +112,7 @@ export default async function BoardPage({ params, searchParams }: PageProps<"/[o
         canDelete={can(role, { task: ["delete"] })}
         history={history}
         ownerName={board.project.owner.name}
-      /> */}
+      />
     </div>
   );
 }

@@ -69,15 +69,15 @@ export function BoardView({
   const [activeId, setActiveId] = useState<string | null>(null);
   const [snapshot, setSnapshot] = useState(board.tasks);
   const [, startTransition] = useTransition();
-  // const router = useRouter();
-  // const pathname = usePathname();
-  // const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
 
-  // function openTask(task: BoardTask) {
-  //   const params = new URLSearchParams(searchParams);
-  //   params.set("task", formatTaskKey(taskPrefix, task.number));
-  //   router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-  // }
+  function openTask(task: BoardTask) {
+    const params = new URLSearchParams(searchParams);
+    params.set("task", formatTaskKey(taskPrefix, task.number));
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  }
 
   if (board.tasks !== serverTasks) {
     setServerTasks(board.tasks);
@@ -284,8 +284,7 @@ export function BoardView({
           orgSlug={orgSlug}
           projectId={board.project.id}
           canCreate={canCreate}
-          // onOpenTask={openTask}
-          onOpenTask={() => {}}
+          onOpenTask={openTask}
         />
         <DragOverlay>
           {activeTask && (
