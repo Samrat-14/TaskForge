@@ -4,9 +4,9 @@ import Link from "next/link";
 // import { SeatLimitBanner } from "@/components/billing/seat-limit-banner";
 // import { SeatUsageBar } from "@/components/billing/seat-usage-bar";
 import { RoleBadge } from "@/components/role-badge";
-// import { InviteDialog, type SeatNotice } from "@/components/team/invite-dialog";
+import { InviteDialog, type SeatNotice } from "@/components/team/invite-dialog";
 import { MembersTable } from "@/components/team/members-table";
-// import { PendingInvitations } from "@/components/team/pending-invitations";
+import { PendingInvitations } from "@/components/team/pending-invitations";
 import { RolePermissions } from "@/components/team/role-permissions";
 import { Button } from "@/components/ui/button";
 // import { getSeatUsage, getSubscription, PRO_SEAT_PRICE, type SeatUsage } from "@/lib/billing";
@@ -66,7 +66,7 @@ export default async function TeamPage({ params }: PageProps<"/[orgSlug]/team">)
   const { organization, role } = await getMembership(orgSlug);
   const members = await getTeamMembers(organization.id);
   const organizationOwner = await getOrganizationOwner(organization.id);
-  // const invitations = await getPendingInvitations(organization.id);
+  const invitations = await getPendingInvitations(organization.id);
   // const seats = await getSeatUsage(organization.id);
   // const canManageBilling = can(role, { billing: ["manage"] });
   // const seatNotice = can(role, { invitation: ["create"] })
@@ -85,15 +85,15 @@ export default async function TeamPage({ params }: PageProps<"/[orgSlug]/team">)
             {members.length} members · roles control what each person can do
           </p>
         </div>
-        {/* <InviteDialog
+        <InviteDialog
           orgSlug={orgSlug}
           allowed={can(role, { invitation: ["create"] })}
           canInviteManagers={role === "owner"}
           organizationName={organization.name}
-          roleLabel={roleLabels[role]}
+          roleLabel={ROLE_LABELS[role]}
           owner={organizationOwner}
-          seatNotice={seatNotice}
-        /> */}
+          // seatNotice={seatNotice}
+        />
       </div>
       {role === "member" && (
         <div className="flex items-center gap-2.5 rounded-lg bg-primary-soft py-2.5 pr-3 pl-3.5 leading-normal text-primary-text">
@@ -153,10 +153,10 @@ export default async function TeamPage({ params }: PageProps<"/[orgSlug]/team">)
           owner={organizationOwner}
         />
       </section>
-      {/* <PendingInvitations
+      <PendingInvitations
         orgSlug={orgSlug}
         canManage={can(role, { invitation: ["create", "cancel"] })}
-        waitingForSeat={seats.full}
+        // waitingForSeat={seats.full}
         invitations={invitations.map((invitation) => ({
           id: invitation.id,
           email: invitation.email,
@@ -164,7 +164,7 @@ export default async function TeamPage({ params }: PageProps<"/[orgSlug]/team">)
           invitedBy: invitation.user.name,
           sent: timeAgo(invitation.createdAt),
         }))}
-      /> */}
+      />
       <RolePermissions currentRole={role} />
     </div>
   );

@@ -1,4 +1,4 @@
-import z from "zod";
+import { z } from "zod";
 
 export const signUpSchema = z.object({
   name: z.string().trim().min(1, "Enter your name"),
@@ -21,5 +21,9 @@ export const forgotPasswordSchema = z.object({
 
 export const resetPasswordSchema = z.object({
   token: z.string().min(1, "This reset link is invalid. Ask for a new one."),
+  password: z.string().min(8, "Use at least 8 characters"),
+});
+
+export const acceptInviteSchema = z.object({
   password: z.string().min(8, "Use at least 8 characters"),
 });

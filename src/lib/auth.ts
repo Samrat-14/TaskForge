@@ -96,18 +96,23 @@ export const auth = betterAuth({
     organization({
       ac,
       roles: { owner, manager, member },
-      // invitationExpiresIn: 60 * 60 * 24 * 7,
-      // cancelPendingInvitationsOnReInvite: true,
-      // sendInvitationEmail: async ({ email, organization, inviter, invitation }) => {
-      //   const url = `${process.env.BETTER_AUTH_URL}/invite/${invitation.id}`;
-      //   await sendEmail({
-      //     to: email,
-      //     subject: `${inviter.user.name} invited you to ${organization.name} on TaskForge`,
-      //     heading: `Join ${organization.name} on TaskForge`,
-      //     text: `Hi,\n\n${inviter.user.name} invited you to join ${organization.name} on TaskForge.\n\nAccept the invitation here. The link expires in 7 days.\n\n${url}\n\nIf you weren't expecting this, you can ignore this email.`,
-      //     action: { label: "Accept invitation", url },
-      //   });
-      // },
+      invitationExpiresIn: 60 * 60 * 24 * 7,
+      cancelPendingInvitationsOnReInvite: true,
+      sendInvitationEmail: async ({ email, organization, inviter, invitation }) => {
+        const url = `${process.env.BETTER_AUTH_URL}/invite/${invitation.id}`;
+        try {
+          console.log("INVITE_URL: ", url);
+          await sendEmail({
+            to: email,
+            subject: `${inviter.user.name} invited you to ${organization.name} on TaskForge`,
+            heading: `Join ${organization.name} on TaskForge`,
+            text: `Hi,\n\n${inviter.user.name} invited you to join ${organization.name} on TaskForge.\n\nAccept the invitation here. The link expires in 7 days.\n\n${url}\n\nIf you weren't expecting this, you can ignore this email.`,
+            action: { label: "Accept invitation", url },
+          });
+        } catch (error) {
+          console.error("Failed to send invitation email:", error);
+        }
+      },
       schema: {
         organization: {
           additionalFields: {

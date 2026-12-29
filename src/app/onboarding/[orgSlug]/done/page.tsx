@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/card";
 import { db } from "@/lib/db";
 import { getMembership } from "@/lib/organizations";
 import { parseStatuses } from "@/lib/statuses";
-// import { getPendingInvitations } from "@/lib/team";
+import { getPendingInvitations } from "@/lib/team";
 
 export default async function OnboardingDonePage({
   params,
@@ -20,7 +20,7 @@ export default async function OnboardingDonePage({
     where: { organizationId: organization.id },
     include: { _count: { select: { tasks: true } } },
   });
-  // const invitations = await getPendingInvitations(organization.id);
+  const invitations = await getPendingInvitations(organization.id);
 
   return (
     <>
@@ -63,7 +63,7 @@ export default async function OnboardingDonePage({
                 </div>
               </div>
             )}
-            {/* <div className="flex min-h-[52px] items-center gap-2.5 border-t border-border px-4 py-2.5">
+            <div className="flex min-h-13 items-center gap-2.5 border-t border-border px-4 py-2.5">
               <CheckIcon className="size-4 text-success-text" />
               <div className="grow">
                 <div className="font-semibold">
@@ -77,7 +77,7 @@ export default async function OnboardingDonePage({
                     : "Invite people later from Team & Roles"}
                 </div>
               </div>
-            </div> */}
+            </div>
           </div>
         </div>
         <div className="flex items-center justify-end gap-2 rounded-b-lg border-t border-border bg-subtle px-4 py-3">

@@ -8,12 +8,12 @@ import { z } from "zod";
 // import { audit } from "@/lib/audit";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-// import { requirePermission, roleLabels } from "@/lib/organizations";
+import { requirePermission, ROLE_LABELS } from "@/lib/organizations";
 import { requireSession } from "@/lib/session";
 import { slugify, taskPrefixFor } from "@/lib/slug";
 import { TEMPLATES, type TemplateKey } from "@/lib/templates";
 import { createOrganizationSchema } from "@/lib/validations/organization";
-// import { inviteSchema } from "@/lib/validations/team";
+import { inviteSchema } from "@/lib/validations/team";
 
 export type CreateOrganizationState = {
   name?: string;
@@ -68,8 +68,7 @@ export async function createOrganization(
     await createStarterProject(organizationId, user.id, result.data.template);
   }
 
-  // redirect(`/onboarding/${slug}/invite`);
-  redirect(`/onboarding/${slug}/done`);
+  redirect(`/onboarding/${slug}/invite`);
 }
 
 async function createStarterProject(
@@ -113,78 +112,78 @@ async function createStarterProject(
   }
 }
 
-// export type InviteTeamState = {
-//   message?: string;
-// };
+export type InviteTeamState = {
+  message?: string;
+};
 
-// export async function inviteTeam(
-//   orgSlug: string,
-//   _previousState: InviteTeamState,
-//   formData: FormData,
-// ): Promise<InviteTeamState> {
-//   const membership = await requirePermission(orgSlug, {
-//     invitation: ["create"],
-//   });
-//   const { organization, userId } = membership;
-//   const role = String(formData.get("role") ?? "member");
-//   const emails = formData.getAll("email").map(String);
+export async function inviteTeam(
+  orgSlug: string,
+  _previousState: InviteTeamState,
+  formData: FormData,
+): Promise<InviteTeamState> {
+  const membership = await requirePermission(orgSlug, {
+    invitation: ["create"],
+  });
+  const { organization, userId } = membership;
+  const role = String(formData.get("role") ?? "member");
+  const emails = formData.getAll("email").map(String);
 
-//   if (role === "manager" && membership.role !== "owner") {
-//     return { message: "Only Owners can invite Managers." };
-//   }
+  if (role === "manager" && membership.role !== "owner") {
+    return { message: "Only Owners can invite Managers." };
+  }
 
-//   const failed: string[] = [];
-//   for (const email of emails) {
-//     const result = inviteSchema.safeParse({ email, role });
-//     if (!result.success) {
-//       failed.push(email);
-//       continue;
-//     }
-//     try {
-//       await auth.api.createInvitation({
-//         body: {
-//           email: result.data.email,
-//           role: result.data.role,
-//           organizationId: organization.id,
-//         },
-//         headers: await headers(),
-//       });
-//       await db.$transaction(async (tx) => {
-//         await tx.activity.create({
-//           data: {
-//             organizationId: organization.id,
-//             actorId: userId,
-//             type: "TEAM",
-//             verb: "invited",
-//             target: result.data.email,
-//             detail: `as ${roleLabels[result.data.role]}`,
-//           },
-//         });
-//         await audit(tx, membership, {
-//           category: "TEAM",
-//           action: "member.invited",
-//           description: `Invited ${result.data.email} as ${roleLabels[result.data.role]}`,
-//           changes: [
-//             { field: "email", before: "—", after: result.data.email },
-//             { field: "role", before: "—", after: roleLabels[result.data.role] },
-//           ],
-//         });
-//       });
-//     } catch (error) {
-//       if (error instanceof APIError) {
-//         failed.push(`${email} (${error.message})`);
-//       } else {
-//         console.error(error);
-//         failed.push(email);
-//       }
-//     }
-//   }
+  const failed: string[] = [];
+  for (const email of emails) {
+    const result = inviteSchema.safeParse({ email, role });
+    if (!result.success) {
+      failed.push(email);
+      continue;
+    }
+    try {
+      await auth.api.createInvitation({
+        body: {
+          email: result.data.email,
+          role: result.data.role,
+          organizationId: organization.id,
+        },
+        headers: await headers(),
+      });
+      await db.$transaction(async (tx) => {
+        await tx.activity.create({
+          data: {
+            organizationId: organization.id,
+            actorId: userId,
+            type: "TEAM",
+            verb: "invited",
+            target: result.data.email,
+            detail: `as ${ROLE_LABELS[result.data.role]}`,
+          },
+        });
+        // await audit(tx, membership, {
+        //   category: "TEAM",
+        //   action: "member.invited",
+        //   description: `Invited ${result.data.email} as ${ROLE_LABELS[result.data.role]}`,
+        //   changes: [
+        //     { field: "email", before: "—", after: result.data.email },
+        //     { field: "role", before: "—", after: ROLE_LABELS[result.data.role] },
+        //   ],
+        // });
+      });
+    } catch (error) {
+      if (error instanceof APIError) {
+        failed.push(`${email} (${error.message})`);
+      } else {
+        console.error(error);
+        failed.push(email);
+      }
+    }
+  }
 
-//   if (failed.length > 0) {
-//     return {
-//       message: `We couldn't invite ${failed.join(", ")}.`,
-//     };
-//   }
+  if (failed.length > 0) {
+    return {
+      message: `We couldn't invite ${failed.join(", ")}.`,
+    };
+  }
 
-//   redirect(`/onboarding/${orgSlug}/done`);
-// }
+  redirect(`/onboarding/${orgSlug}/done`);
+}

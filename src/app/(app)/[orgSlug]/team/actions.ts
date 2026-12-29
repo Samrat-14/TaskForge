@@ -127,97 +127,98 @@ export async function removeMember(orgSlug: string, memberId: string) {
   return { ok: true };
 }
 
-// export type InviteState = {
-//   values?: { email: string; role: string };
-//   errors?: { email?: string[]; role?: string[] };
-//   message?: string;
-//   sentTo?: string;
-// };
+export type InviteState = {
+  values?: { email: string; role: string };
+  errors?: { email?: string[]; role?: string[] };
+  message?: string;
+  sentTo?: string;
+};
 
-// export async function inviteMember(
-//   orgSlug: string,
-//   _previousState: InviteState,
-//   formData: FormData,
-// ): Promise<InviteState> {
-//   const membership = await requirePermission(orgSlug, {
-//     invitation: ["create"],
-//   });
-//   const { organization, userId, role } = membership;
+export async function inviteMember(
+  orgSlug: string,
+  _previousState: InviteState,
+  formData: FormData,
+): Promise<InviteState> {
+  const membership = await requirePermission(orgSlug, {
+    invitation: ["create"],
+  });
+  const { organization, userId, role } = membership;
 
-//   const values = {
-//     email: String(formData.get("email") ?? "")
-//       .trim()
-//       .toLowerCase(),
-//     role: String(formData.get("role") ?? "member"),
-//   };
+  const values = {
+    email: String(formData.get("email") ?? "")
+      .trim()
+      .toLowerCase(),
+    role: String(formData.get("role") ?? "member"),
+  };
 
-//   const result = inviteSchema.safeParse(values);
-//   if (!result.success) {
-//     return { values, errors: z.flattenError(result.error).fieldErrors };
-//   }
-//   if (result.data.role === "manager" && role !== "owner") {
-//     return { values, errors: { role: ["Only Owners can invite Managers"] } };
-//   }
+  const result = inviteSchema.safeParse(values);
+  if (!result.success) {
+    return { values, errors: z.flattenError(result.error).fieldErrors };
+  }
+  if (result.data.role === "manager" && role !== "owner") {
+    return { values, errors: { role: ["Only Owners can invite Managers"] } };
+  }
 
-//   const seats = await getSeatUsage(organization.id);
-//   const addSeat = seats.full && seats.paid && role === "owner";
-//   if (addSeat) {
-//     const seatResult = await updateSeats(orgSlug, seats.limit + 1);
-//     if (!seatResult.ok) {
-//       return { values, message: seatResult.message };
-//     }
-//   }
+  // const seats = await getSeatUsage(organization.id);
+  // const addSeat = seats.full && seats.paid && role === "owner";
+  // if (addSeat) {
+  //   const seatResult = await updateSeats(orgSlug, seats.limit + 1);
+  //   if (!seatResult.ok) {
+  //     return { values, message: seatResult.message };
+  //   }
+  // }
 
-//   try {
-//     await auth.api.createInvitation({
-//       body: {
-//         email: result.data.email,
-//         role: result.data.role,
-//         organizationId: organization.id,
-//       },
-//       headers: await headers(),
-//     });
-//   } catch (error) {
-//     if (error instanceof APIError) {
-//       return { values, errors: { email: [error.message] } };
-//     }
-//     console.error(error);
-//     return { values, message: "We couldn't send the invite. Try again." };
-//   }
+  try {
+    await auth.api.createInvitation({
+      body: {
+        email: result.data.email,
+        role: result.data.role,
+        organizationId: organization.id,
+      },
+      headers: await headers(),
+    });
+  } catch (error) {
+    if (error instanceof APIError) {
+      return { values, errors: { email: [error.message] } };
+    }
+    console.error(error);
+    return { values, message: "We couldn't send the invite. Try again." };
+  }
 
-//   await db.$transaction(async (tx) => {
-//     await tx.activity.create({
-//       data: {
-//         organizationId: organization.id,
-//         actorId: userId,
-//         type: "TEAM",
-//         verb: "invited",
-//         target: result.data.email,
-//         detail: `as ${roleLabels[result.data.role]}`,
-//       },
-//     });
-//     await audit(tx, membership, {
-//       category: "TEAM",
-//       action: "member.invited",
-//       description: `Invited ${result.data.email} as ${roleLabels[result.data.role]}`,
-//       changes: [
-//         { field: "email", before: "—", after: result.data.email },
-//         { field: "role", before: "—", after: roleLabels[result.data.role] },
-//       ],
-//     });
-//   });
+  await db.$transaction(async (tx) => {
+    await tx.activity.create({
+      data: {
+        organizationId: organization.id,
+        actorId: userId,
+        type: "TEAM",
+        verb: "invited",
+        target: result.data.email,
+        detail: `as ${ROLE_LABELS[result.data.role]}`,
+      },
+    });
+    // await audit(tx, membership, {
+    //   category: "TEAM",
+    //   action: "member.invited",
+    //   description: `Invited ${result.data.email} as ${roleLabels[result.data.role]}`,
+    //   changes: [
+    //     { field: "email", before: "—", after: result.data.email },
+    //     { field: "role", before: "—", after: roleLabels[result.data.role] },
+    //   ],
+    // });
+  });
 
-//   let note = "";
-//   if (addSeat) {
-//     note = " · seat added";
-//   } else if (seats.full && seats.paid) {
-//     await requestSeat(membership, seats.limit, result.data.email);
-//     note = " · seat request sent to the Owner";
-//   }
+  // let note = "";
+  // if (addSeat) {
+  //   note = " · seat added";
+  // } else if (seats.full && seats.paid) {
+  //   await requestSeat(membership, seats.limit, result.data.email);
+  //   note = " · seat request sent to the Owner";
+  // }
 
-//   revalidatePath(`/${orgSlug}`, "layout");
-//   return { sentTo: `${result.data.email}${note}` };
-// }
+  revalidatePath(`/${orgSlug}`, "layout");
+  // return { sentTo: `${result.data.email}${note}` };
+  return { sentTo: result.data.email };
+}
 
 // async function requestSeat(
 //   membership: Awaited<ReturnType<typeof requirePermission>>,
@@ -254,80 +255,80 @@ export async function removeMember(orgSlug: string, memberId: string) {
 //   });
 // }
 
-// async function findPendingInvitation(organizationId: string, id: string) {
-//   return db.invitation.findFirst({
-//     where: { id, organizationId, status: "pending" },
-//   });
-// }
+async function findPendingInvitation(organizationId: string, id: string) {
+  return db.invitation.findFirst({
+    where: { id, organizationId, status: "pending" },
+  });
+}
 
-// export async function resendInvitation(orgSlug: string, invitationId: string) {
-//   const { organization } = await requirePermission(orgSlug, {
-//     invitation: ["create"],
-//   });
+export async function resendInvitation(orgSlug: string, invitationId: string) {
+  const { organization } = await requirePermission(orgSlug, {
+    invitation: ["create"],
+  });
 
-//   const invitation = await findPendingInvitation(organization.id, invitationId);
-//   if (!invitation) {
-//     return { ok: false };
-//   }
+  const invitation = await findPendingInvitation(organization.id, invitationId);
+  if (!invitation) {
+    return { ok: false };
+  }
 
-//   try {
-//     await auth.api.createInvitation({
-//       body: {
-//         email: invitation.email,
-//         role: invitation.role === "manager" ? "manager" : "member",
-//         organizationId: organization.id,
-//         resend: true,
-//       },
-//       headers: await headers(),
-//     });
-//   } catch (error) {
-//     console.error(error);
-//     return { ok: false };
-//   }
+  try {
+    await auth.api.createInvitation({
+      body: {
+        email: invitation.email,
+        role: invitation.role === "manager" ? "manager" : "member",
+        organizationId: organization.id,
+        resend: true,
+      },
+      headers: await headers(),
+    });
+  } catch (error) {
+    console.error(error);
+    return { ok: false };
+  }
 
-//   revalidatePath(`/${orgSlug}/team`);
-//   return { ok: true };
-// }
+  revalidatePath(`/${orgSlug}/team`);
+  return { ok: true };
+}
 
-// export async function revokeInvitation(orgSlug: string, invitationId: string) {
-//   const membership = await requirePermission(orgSlug, {
-//     invitation: ["cancel"],
-//   });
-//   const { organization, userId } = membership;
+export async function revokeInvitation(orgSlug: string, invitationId: string) {
+  const membership = await requirePermission(orgSlug, {
+    invitation: ["cancel"],
+  });
+  const { organization, userId } = membership;
 
-//   const invitation = await findPendingInvitation(organization.id, invitationId);
-//   if (!invitation) {
-//     return { ok: false };
-//   }
+  const invitation = await findPendingInvitation(organization.id, invitationId);
+  if (!invitation) {
+    return { ok: false };
+  }
 
-//   try {
-//     await auth.api.cancelInvitation({
-//       body: { invitationId },
-//       headers: await headers(),
-//     });
-//   } catch (error) {
-//     console.error(error);
-//     return { ok: false };
-//   }
+  try {
+    await auth.api.cancelInvitation({
+      body: { invitationId },
+      headers: await headers(),
+    });
+  } catch (error) {
+    console.error(error);
+    return { ok: false };
+  }
 
-//   await db.$transaction(async (tx) => {
-//     await tx.activity.create({
-//       data: {
-//         organizationId: organization.id,
-//         actorId: userId,
-//         type: "TEAM",
-//         verb: "revoked the invite for",
-//         target: invitation.email,
-//       },
-//     });
-//     await audit(tx, membership, {
-//       category: "TEAM",
-//       action: "member.invite_revoked",
-//       description: `Revoked invite for ${invitation.email}`,
-//       changes: [{ field: "invite", before: "Pending", after: "Revoked" }],
-//     });
-//   });
+  await db.$transaction(async (tx) => {
+    await tx.activity.create({
+      data: {
+        organizationId: organization.id,
+        actorId: userId,
+        type: "TEAM",
+        verb: "revoked the invite for",
+        target: invitation.email,
+      },
+    });
+    // await audit(tx, membership, {
+    //   category: "TEAM",
+    //   action: "member.invite_revoked",
+    //   description: `Revoked invite for ${invitation.email}`,
+    //   changes: [{ field: "invite", before: "Pending", after: "Revoked" }],
+    // });
+  });
 
-//   revalidatePath(`/${orgSlug}`, "layout");
-//   return { ok: true };
-// }
+  revalidatePath(`/${orgSlug}`, "layout");
+  return { ok: true };
+}
