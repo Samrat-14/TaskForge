@@ -21,14 +21,14 @@ type PendingInvitationsProps = {
   orgSlug: string;
   invitations: Invitation[];
   canManage: boolean;
-  // waitingForSeat: boolean;
+  waitingForSeat: boolean;
 };
 
 export function PendingInvitations({
   orgSlug,
   invitations,
   canManage,
-  // waitingForSeat,
+  waitingForSeat,
 }: PendingInvitationsProps) {
   return (
     <section className="rounded-lg border border-border bg-card shadow-xs">
@@ -44,7 +44,7 @@ export function PendingInvitations({
           orgSlug={orgSlug}
           invitation={invitation}
           canManage={canManage}
-          // waitingForSeat={waitingForSeat}
+          waitingForSeat={waitingForSeat}
         />
       ))}
       {invitations.length === 0 && (
@@ -58,11 +58,10 @@ type InvitationRowProps = {
   orgSlug: string;
   invitation: Invitation;
   canManage: boolean;
-  // waitingForSeat: boolean;
+  waitingForSeat: boolean;
 };
 
-// function InvitationRow({ orgSlug, invitation, canManage, waitingForSeat }: InvitationRowProps) {
-function InvitationRow({ orgSlug, invitation, canManage }: InvitationRowProps) {
+function InvitationRow({ orgSlug, invitation, canManage, waitingForSeat }: InvitationRowProps) {
   const [pending, startTransition] = useTransition();
 
   function resend() {
@@ -100,16 +99,14 @@ function InvitationRow({ orgSlug, invitation, canManage }: InvitationRowProps) {
       </div>
       <RoleBadge role={invitation.role} />
       <span
-        // className={cn(
-        //   "hidden h-5 items-center rounded-full border px-1.75 text-[11px] font-medium sm:inline-flex",
-        //   waitingForSeat
-        //     ? "border-warning-border bg-warning-soft text-warning-text"
-        //     : "border-border bg-muted text-foreground-secondary",
-        // )}
-        className="hidden h-5 items-center rounded-full border px-1.75 text-[11px] font-medium sm:inline-flex border-border bg-muted text-foreground-secondary"
+        className={cn(
+          "hidden h-5 items-center rounded-full border px-1.75 text-[11px] font-medium sm:inline-flex",
+          waitingForSeat
+            ? "border-warning-border bg-warning-soft text-warning-text"
+            : "border-border bg-muted text-foreground-secondary",
+        )}
       >
-        {/* {waitingForSeat ? "Waiting for seat" : "Pending"} */}
-        Pending
+        {waitingForSeat ? "Waiting for seat" : "Pending"}
       </span>
       {canManage && (
         <>

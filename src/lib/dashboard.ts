@@ -36,8 +36,6 @@ export async function getDashboardStats(organizationId: string) {
     where: { ...openTask, dueDate: { lt: today } },
   });
 
-  const members = await db.member.count({ where: { organizationId } });
-
   return {
     totalProjects: projects.length,
     activeProjects,
@@ -45,7 +43,6 @@ export async function getDashboardStats(organizationId: string) {
     openTasks,
     dueThisWeek,
     overdue,
-    members,
   };
 }
 

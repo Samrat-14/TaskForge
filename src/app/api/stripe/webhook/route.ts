@@ -77,9 +77,9 @@ export async function POST(request: Request) {
   const customerId = customerIdOf(event);
   if (customerId) {
     const subscription = await syncSubscription(customerId);
-    // if (subscription) {
-    //   await recordPayment(event, subscription.organizationId, subscription.cardLast4);
-    // }
+    if (subscription) {
+      await recordPayment(event, subscription.organizationId, subscription.cardLast4);
+    }
   }
 
   return Response.json({ received: true });

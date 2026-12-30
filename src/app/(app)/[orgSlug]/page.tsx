@@ -1,14 +1,14 @@
-import { CalendarIcon, FolderIcon, KanbanIcon, PlusIcon, UsersIcon } from "lucide-react";
+import { CalendarIcon, FolderIcon, KanbanIcon, UsersIcon } from "lucide-react";
 
 import { ActivityTimeline } from "@/components/activity-timeline";
-// import { SeatUsageBar } from "@/components/billing/seat-usage-bar";
+import { SeatUsageBar } from "@/components/billing/seat-usage-bar";
 import { ActiveProjects } from "@/components/dashboard/active-projects";
 import { CompletedChart } from "@/components/dashboard/completed-chart";
 import { DashboardHeader } from "@/components/dashboard/dashboard-header";
 import { MyTasks } from "@/components/dashboard/my-tasks";
 import { Panel } from "@/components/dashboard/panel";
 import { StatCard } from "@/components/dashboard/stat-card";
-// import { getSeatUsage } from "@/lib/billing";
+import { getSeatUsage } from "@/lib/billing";
 import {
   getActiveProjects,
   getCompletedThisWeek,
@@ -29,7 +29,7 @@ export default async function DashboardPage({ params }: PageProps<"/[orgSlug]">)
   const myTasks = await getMyTasks(organization.id, user.id);
   const activity = await getRecentActivity(organization.id);
   const completedThisWeek = await getCompletedThisWeek(organization.id);
-  // const seats = await getSeatUsage(organization.id);
+  const seats = await getSeatUsage(organization.id);
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-5 p-6 max-[820px]:gap-4 max-[820px]:p-4">
@@ -65,12 +65,6 @@ export default async function DashboardPage({ params }: PageProps<"/[orgSlug]">)
           tone={stats.overdue > 0 ? "danger" : "default"}
         />
         <StatCard
-          label="Team"
-          icon={<UsersIcon />}
-          value={String(stats.members)}
-          sub={stats.members === 1 ? "member" : "members"}
-        />
-        {/* <StatCard
           label="Seats used"
           icon={<UsersIcon />}
           value={`${seats.used} / ${seats.limit}`}
@@ -78,7 +72,7 @@ export default async function DashboardPage({ params }: PageProps<"/[orgSlug]">)
           tone={seats.full ? "warn" : "default"}
         >
           <SeatUsageBar percent={seats.percent} fullTone="warning" className="mt-2 block" />
-        </StatCard> */}
+        </StatCard>
       </div>
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-4">

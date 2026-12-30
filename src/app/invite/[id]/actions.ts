@@ -7,7 +7,7 @@ import { z } from "zod";
 
 import { audit } from "@/lib/audit";
 import { auth } from "@/lib/auth";
-// import { getSeatUsage } from "@/lib/billing";
+import { getSeatUsage } from "@/lib/billing";
 import { db } from "@/lib/db";
 import { getOpenInvitation, invitedRole } from "@/lib/invitations";
 import { getOrganizationOwner, ROLE_LABELS } from "@/lib/organizations";
@@ -81,13 +81,13 @@ export async function acceptInvitation(
   const existingMember = await db.member.findFirst({
     where: { userId, organizationId: invitation.organizationId },
   });
-  // const seats = await getSeatUsage(invitation.organizationId);
-  // if (!existingMember && seats.full) {
-  //   const owner = await getOrganizationOwner(invitation.organizationId);
-  //   return {
-  //     message: `${invitation.organization.name} has no free seats right now. Ask ${owner?.name ?? "the Owner"} to add one, then try again.`,
-  //   };
-  // }
+  const seats = await getSeatUsage(invitation.organizationId);
+  if (!existingMember && seats.full) {
+    const owner = await getOrganizationOwner(invitation.organizationId);
+    return {
+      message: `${invitation.organization.name} has no free seats right now. Ask ${owner?.name ?? "the Owner"} to add one, then try again.`,
+    };
+  }
   if (!existingMember) {
     await auth.api.addMember({
       body: { userId, role, organizationId: invitation.organizationId },

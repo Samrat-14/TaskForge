@@ -5,10 +5,10 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { z } from "zod";
 
-// import { updateSeats } from "@/app/(app)/[orgSlug]/billing/actions";
+import { updateSeats } from "@/app/(app)/[orgSlug]/billing/actions";
 import { audit } from "@/lib/audit";
 import { auth } from "@/lib/auth";
-// import { getSeatUsage, PRO_SEAT_PRICE } from "@/lib/billing";
+import { getSeatUsage, PRO_SEAT_PRICE } from "@/lib/billing";
 import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
 import { getOrganizationOwner, requirePermission, ROLE_LABELS } from "@/lib/organizations";
@@ -159,14 +159,14 @@ export async function inviteMember(
     return { values, errors: { role: ["Only Owners can invite Managers"] } };
   }
 
-  // const seats = await getSeatUsage(organization.id);
-  // const addSeat = seats.full && seats.paid && role === "owner";
-  // if (addSeat) {
-  //   const seatResult = await updateSeats(orgSlug, seats.limit + 1);
-  //   if (!seatResult.ok) {
-  //     return { values, message: seatResult.message };
-  //   }
-  // }
+  const seats = await getSeatUsage(organization.id);
+  const addSeat = seats.full && seats.paid && role === "owner";
+  if (addSeat) {
+    const seatResult = await updateSeats(orgSlug, seats.limit + 1);
+    if (!seatResult.ok) {
+      return { values, message: seatResult.message };
+    }
+  }
 
   try {
     await auth.api.createInvitation({
@@ -207,53 +207,52 @@ export async function inviteMember(
     });
   });
 
-  // let note = "";
-  // if (addSeat) {
-  //   note = " · seat added";
-  // } else if (seats.full && seats.paid) {
-  //   await requestSeat(membership, seats.limit, result.data.email);
-  //   note = " · seat request sent to the Owner";
-  // }
+  let note = "";
+  if (addSeat) {
+    note = " · seat added";
+  } else if (seats.full && seats.paid) {
+    await requestSeat(membership, seats.limit, result.data.email);
+    note = " · seat request sent to the Owner";
+  }
 
   revalidatePath(`/${orgSlug}`, "layout");
-  // return { sentTo: `${result.data.email}${note}` };
-  return { sentTo: result.data.email };
+  return { sentTo: `${result.data.email}${note}` };
 }
 
-// async function requestSeat(
-//   membership: Awaited<ReturnType<typeof requirePermission>>,
-//   seatLimit: number,
-//   email: string,
-// ) {
-//   const { organization, user } = membership;
-//   const owner = await getOrganizationOwner(organization.id);
-//   if (owner) {
-//     const url = `${process.env.BETTER_AUTH_URL}/${organization.slug}/billing?seats=${seatLimit + 1}`;
-//     try {
-//       await sendEmail({
-//         to: owner.email,
-//         subject: `${user.name} asked for a seat in ${organization.name}`,
-//         heading: "A seat was requested",
-//         text: `Hi ${owner.name},\n\n${user.name} invited ${email} to ${organization.name}, but all ${seatLimit} seats are in use. Add a seat ($${PRO_SEAT_PRICE}/mo) so they can join.\n\n${url}`,
-//         action: { label: "Review seats", url },
-//       });
-//     } catch (error) {
-//       console.error(error);
-//     }
-//   }
-//   await audit(db, membership, {
-//     category: "BILLING",
-//     action: "seat.requested",
-//     description: `Requested 1 extra seat for ${email}`,
-//     changes: [
-//       {
-//         field: "seats",
-//         before: String(seatLimit),
-//         after: `${seatLimit + 1} (pending approval)`,
-//       },
-//     ],
-//   });
-// }
+async function requestSeat(
+  membership: Awaited<ReturnType<typeof requirePermission>>,
+  seatLimit: number,
+  email: string,
+) {
+  const { organization, user } = membership;
+  const owner = await getOrganizationOwner(organization.id);
+  if (owner) {
+    const url = `${process.env.BETTER_AUTH_URL}/${organization.slug}/billing?seats=${seatLimit + 1}`;
+    try {
+      await sendEmail({
+        to: owner.email,
+        subject: `${user.name} asked for a seat in ${organization.name}`,
+        heading: "A seat was requested",
+        text: `Hi ${owner.name},\n\n${user.name} invited ${email} to ${organization.name}, but all ${seatLimit} seats are in use. Add a seat ($${PRO_SEAT_PRICE}/mo) so they can join.\n\n${url}`,
+        action: { label: "Review seats", url },
+      });
+    } catch (error) {
+      console.error(error);
+    }
+  }
+  await audit(db, membership, {
+    category: "BILLING",
+    action: "seat.requested",
+    description: `Requested 1 extra seat for ${email}`,
+    changes: [
+      {
+        field: "seats",
+        before: String(seatLimit),
+        after: `${seatLimit + 1} (pending approval)`,
+      },
+    ],
+  });
+}
 
 async function findPendingInvitation(organizationId: string, id: string) {
   return db.invitation.findFirst({

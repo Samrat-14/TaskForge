@@ -36,7 +36,7 @@ type InviteDialogProps = {
   organizationName: string;
   roleLabel: string;
   owner: { name: string; email: string } | null;
-  // seatNotice: SeatNotice | null;
+  seatNotice: SeatNotice | null;
 };
 
 export function InviteDialog({
@@ -46,7 +46,7 @@ export function InviteDialog({
   organizationName,
   roleLabel,
   owner,
-  // seatNotice,
+  seatNotice,
 }: InviteDialogProps) {
   const [open, setOpen] = useState(false);
   const [state, formAction, pending] = useActionState(
@@ -154,7 +154,7 @@ export function InviteDialog({
               <p className="text-xs text-destructive-text">{state.errors.role[0]}</p>
             )}
           </fieldset>
-          {/* {seatNotice && (
+          {seatNotice && (
             <div
               className={cn(
                 "flex items-center gap-2.5 rounded-lg border py-2.5 pr-3 pl-3.5 text-[12.5px] leading-normal",
@@ -172,7 +172,7 @@ export function InviteDialog({
                 <b>{seatNotice.title}</b> {seatNotice.text}
               </div>
             </div>
-          )} */}
+          )}
           {state.message && (
             <p role="alert" className="text-[13px] text-destructive-text">
               {state.message}
@@ -184,8 +184,7 @@ export function InviteDialog({
             </Button>
             <Button type="submit" disabled={pending} className="hover:bg-primary-hover">
               <MailIcon />
-              {/* {pending ? "Sending…" : (seatNotice?.button ?? "Send invite")} */}
-              {pending ? "Sending…" : "Send invite"}
+              {pending ? "Sending…" : (seatNotice?.button ?? "Send invite")}
             </Button>
           </DialogFooter>
         </form>
