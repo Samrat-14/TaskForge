@@ -16,8 +16,7 @@ export const getMembership = cache(async (orgSlug: string) => {
 
   const membership = await db.member.findFirst({
     where: { userId: session.user.id, organization: { slug: orgSlug } },
-    // include: { organization: true, user: true },
-    include: { organization: true },
+    include: { organization: true, user: true },
   });
   if (!membership) {
     notFound();

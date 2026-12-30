@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-// import { audit } from "@/lib/audit";
+import { audit } from "@/lib/audit";
 import { auth } from "@/lib/auth";
 // import { getSeatUsage } from "@/lib/billing";
 import { db } from "@/lib/db";
@@ -92,13 +92,13 @@ export async function acceptInvitation(
     await auth.api.addMember({
       body: { userId, role, organizationId: invitation.organizationId },
     });
-    // const user = await db.user.findUniqueOrThrow({ where: { id: userId } });
-    // const actor = {
-    //   organizationId: invitation.organizationId,
-    //   userId,
-    //   role,
-    //   user,
-    // };
+    const user = await db.user.findUniqueOrThrow({ where: { id: userId } });
+    const actor = {
+      organizationId: invitation.organizationId,
+      userId,
+      role,
+      user,
+    };
     await db.$transaction(async (tx) => {
       await tx.activity.create({
         data: {
@@ -110,12 +110,12 @@ export async function acceptInvitation(
           detail: `as ${ROLE_LABELS[role]}`,
         },
       });
-      // await audit(tx, actor, {
-      //   category: "TEAM",
-      //   action: "member.joined",
-      //   description: `Accepted invite and joined as ${ROLE_LABELS[role]}`,
-      //   changes: [{ field: "status", before: "Invited", after: "Active" }],
-      // });
+      await audit(tx, actor, {
+        category: "TEAM",
+        action: "member.joined",
+        description: `Accepted invite and joined as ${ROLE_LABELS[role]}`,
+        changes: [{ field: "status", before: "Invited", after: "Active" }],
+      });
     });
   }
   await db.invitation.update({

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-// import { audit } from "@/lib/audit";
+import { audit } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/organizations";
 import { DEFAULT_STATUSES } from "@/lib/statuses";
@@ -58,15 +58,15 @@ export async function createProject(
         ownerId: userId,
       },
     });
-    // await audit(tx, membership, {
-    //   category: "PROJECTS",
-    //   action: "project.created",
-    //   description: `Created project "${result.data.name}"`,
-    //   changes: [
-    //     { field: "name", before: "—", after: result.data.name },
-    //     { field: "owner", before: "—", after: membership.user.name },
-    //   ],
-    // });
+    await audit(tx, membership, {
+      category: "PROJECTS",
+      action: "project.created",
+      description: `Created project "${result.data.name}"`,
+      changes: [
+        { field: "name", before: "—", after: result.data.name },
+        { field: "owner", before: "—", after: membership.user.name },
+      ],
+    });
   });
 
   revalidatePath(`/${orgSlug}`, "layout");
@@ -88,23 +88,23 @@ async function setProjectStatus(orgSlug: string, projectId: string, status: "ACT
   const archiving = status === "ARCHIVED";
   await db.$transaction(async (tx) => {
     await tx.project.update({ where: { id: project.id }, data: { status } });
-    // await audit(tx, membership, {
-    //   category: "PROJECTS",
-    //   action: archiving ? "project.archived" : "project.restored",
-    //   description: `${archiving ? "Archived" : "Restored"} project "${project.name}"`,
-    //   changes: [
-    //     {
-    //       field: "status",
-    //       before: archiving ? "Active" : "Archived",
-    //       after: archiving ? "Archived" : "Active",
-    //     },
-    //     {
-    //       field: "board",
-    //       before: archiving ? "Editable" : "Read-only",
-    //       after: archiving ? "Read-only" : "Editable",
-    //     },
-    //   ],
-    // });
+    await audit(tx, membership, {
+      category: "PROJECTS",
+      action: archiving ? "project.archived" : "project.restored",
+      description: `${archiving ? "Archived" : "Restored"} project "${project.name}"`,
+      changes: [
+        {
+          field: "status",
+          before: archiving ? "Active" : "Archived",
+          after: archiving ? "Archived" : "Active",
+        },
+        {
+          field: "board",
+          before: archiving ? "Editable" : "Read-only",
+          after: archiving ? "Read-only" : "Editable",
+        },
+      ],
+    });
   });
 
   revalidatePath(`/${orgSlug}`, "layout");

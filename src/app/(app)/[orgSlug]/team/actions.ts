@@ -6,7 +6,7 @@ import { headers } from "next/headers";
 import { z } from "zod";
 
 // import { updateSeats } from "@/app/(app)/[orgSlug]/billing/actions";
-// import { audit } from "@/lib/audit";
+import { audit } from "@/lib/audit";
 import { auth } from "@/lib/auth";
 // import { getSeatUsage, PRO_SEAT_PRICE } from "@/lib/billing";
 import { db } from "@/lib/db";
@@ -57,18 +57,18 @@ export async function changeMemberRole(orgSlug: string, memberId: string, role: 
         detail: `to ${ROLE_LABELS[result.data]}`,
       },
     });
-    // await audit(tx, membership, {
-    //   category: "TEAM",
-    //   action: "member.role_changed",
-    //   description: `Changed ${member.user.name} from ${roleLabels[member.role]} to ${roleLabels[result.data]}`,
-    //   changes: [
-    //     {
-    //       field: "role",
-    //       before: roleLabels[member.role],
-    //       after: roleLabels[result.data],
-    //     },
-    //   ],
-    // });
+    await audit(tx, membership, {
+      category: "TEAM",
+      action: "member.role_changed",
+      description: `Changed ${member.user.name} from ${ROLE_LABELS[member.role]} to ${ROLE_LABELS[result.data]}`,
+      changes: [
+        {
+          field: "role",
+          before: ROLE_LABELS[member.role],
+          after: ROLE_LABELS[result.data],
+        },
+      ],
+    });
   });
 
   revalidatePath(`/${orgSlug}`, "layout");
@@ -112,15 +112,15 @@ export async function removeMember(orgSlug: string, memberId: string) {
         detail: `from ${organization.name}`,
       },
     });
-    // await audit(tx, membership, {
-    //   category: "TEAM",
-    //   action: "member.removed",
-    //   description: `Removed ${member.user.email} from the organization`,
-    //   changes: [
-    //     { field: "role", before: ROLE_LABELS[member.role], after: "—" },
-    //     { field: "access", before: "Active", after: "Revoked" },
-    //   ],
-    // });
+    await audit(tx, membership, {
+      category: "TEAM",
+      action: "member.removed",
+      description: `Removed ${member.user.email} from the organization`,
+      changes: [
+        { field: "role", before: ROLE_LABELS[member.role], after: "—" },
+        { field: "access", before: "Active", after: "Revoked" },
+      ],
+    });
   });
 
   revalidatePath(`/${orgSlug}`, "layout");
@@ -196,15 +196,15 @@ export async function inviteMember(
         detail: `as ${ROLE_LABELS[result.data.role]}`,
       },
     });
-    // await audit(tx, membership, {
-    //   category: "TEAM",
-    //   action: "member.invited",
-    //   description: `Invited ${result.data.email} as ${roleLabels[result.data.role]}`,
-    //   changes: [
-    //     { field: "email", before: "—", after: result.data.email },
-    //     { field: "role", before: "—", after: roleLabels[result.data.role] },
-    //   ],
-    // });
+    await audit(tx, membership, {
+      category: "TEAM",
+      action: "member.invited",
+      description: `Invited ${result.data.email} as ${ROLE_LABELS[result.data.role]}`,
+      changes: [
+        { field: "email", before: "—", after: result.data.email },
+        { field: "role", before: "—", after: ROLE_LABELS[result.data.role] },
+      ],
+    });
   });
 
   // let note = "";
@@ -321,12 +321,12 @@ export async function revokeInvitation(orgSlug: string, invitationId: string) {
         target: invitation.email,
       },
     });
-    // await audit(tx, membership, {
-    //   category: "TEAM",
-    //   action: "member.invite_revoked",
-    //   description: `Revoked invite for ${invitation.email}`,
-    //   changes: [{ field: "invite", before: "Pending", after: "Revoked" }],
-    // });
+    await audit(tx, membership, {
+      category: "TEAM",
+      action: "member.invite_revoked",
+      description: `Revoked invite for ${invitation.email}`,
+      changes: [{ field: "invite", before: "Pending", after: "Revoked" }],
+    });
   });
 
   revalidatePath(`/${orgSlug}`, "layout");

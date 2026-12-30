@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-// import { audit } from "@/lib/audit";
+import { audit } from "@/lib/audit";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { requirePermission, ROLE_LABELS } from "@/lib/organizations";
@@ -159,15 +159,15 @@ export async function inviteTeam(
             detail: `as ${ROLE_LABELS[result.data.role]}`,
           },
         });
-        // await audit(tx, membership, {
-        //   category: "TEAM",
-        //   action: "member.invited",
-        //   description: `Invited ${result.data.email} as ${ROLE_LABELS[result.data.role]}`,
-        //   changes: [
-        //     { field: "email", before: "—", after: result.data.email },
-        //     { field: "role", before: "—", after: ROLE_LABELS[result.data.role] },
-        //   ],
-        // });
+        await audit(tx, membership, {
+          category: "TEAM",
+          action: "member.invited",
+          description: `Invited ${result.data.email} as ${ROLE_LABELS[result.data.role]}`,
+          changes: [
+            { field: "email", before: "—", after: result.data.email },
+            { field: "role", before: "—", after: ROLE_LABELS[result.data.role] },
+          ],
+        });
       });
     } catch (error) {
       if (error instanceof APIError) {

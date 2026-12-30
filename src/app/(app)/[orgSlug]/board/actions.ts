@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-// import { audit } from "@/lib/audit";
+import { audit } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { getMembership, requirePermission } from "@/lib/organizations";
 import { formatTaskKey, parseStatuses, statusesSchema, type BoardStatus } from "@/lib/statuses";
@@ -174,18 +174,18 @@ export async function saveStatuses(orgSlug: string, projectId: string, statuses:
       where: { id: project.id },
       data: { statuses: result.data },
     });
-    // await audit(tx, membership, {
-    //   category: "PROJECTS",
-    //   action: "board.statuses_updated",
-    //   description: `Updated the statuses of ${project.name}`,
-    //   changes: [
-    //     {
-    //       field: "statuses",
-    //       before: before.map((status) => status.name).join(", "),
-    //       after: names.join(", "),
-    //     },
-    //   ],
-    // });
+    await audit(tx, membership, {
+      category: "PROJECTS",
+      action: "board.statuses_updated",
+      description: `Updated the statuses of ${project.name}`,
+      changes: [
+        {
+          field: "statuses",
+          before: before.map((status) => status.name).join(", "),
+          after: names.join(", "),
+        },
+      ],
+    });
   });
 
   revalidatePath(`/${orgSlug}/board`);
@@ -347,39 +347,32 @@ export async function deleteTask(orgSlug: string, taskId: string) {
   });
   const { organization } = membership;
 
-  const { count } = await db.task.deleteMany({
+  const task = await db.task.findFirst({
     where: { id: taskId, organizationId: organization.id },
+    include: { project: true },
   });
-  if (count === 0) {
+  if (!task) {
     return { ok: false };
   }
+  const status = parseStatuses(task.project.statuses).find((item) => item.key === task.statusKey);
+  const key = formatTaskKey(organization.taskPrefix, task.number);
 
-  // const task = await db.task.findFirst({
-  //   where: { id: taskId, organizationId: organization.id },
-  //   include: { project: true },
-  // });
-  // if (!task) {
-  //   return { ok: false };
-  // }
-  // const status = parseStatuses(task.project.statuses).find((item) => item.key === task.statusKey);
-  // const key = formatTaskKey(organization.taskPrefix, task.number);
-
-  // await db.$transaction(async (tx) => {
-  //   await tx.task.delete({ where: { id: task.id } });
-  //   // await audit(tx, membership, {
-  //   //   category: "TASKS",
-  //   //   action: "task.deleted",
-  //   //   description: `Deleted ${key} "${task.title}"`,
-  //   //   changes: [
-  //   //     { field: "title", before: task.title, after: "—" },
-  //   //     {
-  //   //       field: "status",
-  //   //       before: status?.name ?? task.statusKey,
-  //   //       after: "Deleted",
-  //   //     },
-  //   //   ],
-  //   // });
-  // });
+  await db.$transaction(async (tx) => {
+    await tx.task.delete({ where: { id: task.id } });
+    await audit(tx, membership, {
+      category: "TASKS",
+      action: "task.deleted",
+      description: `Deleted ${key} "${task.title}"`,
+      changes: [
+        { field: "title", before: task.title, after: "—" },
+        {
+          field: "status",
+          before: status?.name ?? task.statusKey,
+          after: "Deleted",
+        },
+      ],
+    });
+  });
 
   revalidatePath(`/${orgSlug}`, "layout");
   return { ok: true };

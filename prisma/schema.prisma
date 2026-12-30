@@ -31,6 +31,7 @@ model User {
   ownedProjects Project[]  @relation("ProjectOwner")
   assignedTasks Task[]     @relation("TaskAssignee")
   activities    Activity[]
+  auditLogs     AuditLog[]
 
   @@unique([email])
   @@map("user")
@@ -103,6 +104,7 @@ model Organization {
   projects   Project[]
   tasks      Task[]
   activities Activity[]
+  auditLogs  AuditLog[]
 
   @@unique([slug])
   @@map("organization")
@@ -229,4 +231,33 @@ model Activity {
   @@index([organizationId, createdAt])
   @@index([taskId, createdAt])
   @@map("activity")
+}
+
+enum AuditCategory {
+  TEAM
+  PROJECTS
+  TASKS
+  BILLING
+  SETTINGS
+}
+
+model AuditLog {
+  id             String        @id @default(cuid())
+  organizationId String
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  actorId        String?
+  actor          User?         @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  actorName      String
+  actorRole      String
+  category       AuditCategory
+  action         String
+  description    String
+  changes        Json          @default("[]")
+  ipAddress      String?
+  userAgent      String?
+  requestId      String
+  createdAt      DateTime      @default(now())
+
+  @@index([organizationId, createdAt])
+  @@map("audit_log")
 }
