@@ -4,7 +4,7 @@ import { Sidebar } from "@/components/app/sidebar";
 // import { MobileNav } from "@/components/app/mobile-nav";
 // import { NotificationBell } from "@/components/app/notification-bell";
 import { TopBar } from "@/components/app/top-bar";
-// import { planLabel } from "@/lib/billing";
+import { planLabel } from "@/lib/billing";
 import { getMembership, getMemberships, ROLE_LABELS } from "@/lib/organizations";
 // import { getMyTasks } from "@/lib/dashboard";
 // import { timeAgo } from "@/lib/format";
@@ -30,7 +30,7 @@ export default async function OrganizationLayout({ children, params }: LayoutPro
     role: membership.role,
     roleLabel: ROLE_LABELS[membership.role],
     memberCount: membership.organization._count.members,
-    // planLabel: planLabel(membership.organization.subscription),
+    planLabel: planLabel(membership.organization.subscription),
   }));
   const current =
     organizations.find((option) => option.slug === organization.slug) ?? organizations[0];

@@ -23,7 +23,7 @@ export type OrganizationOption = {
   role: string;
   roleLabel: string;
   memberCount: number;
-  // planLabel: string;
+  planLabel: string;
 };
 
 type OrgSwitcherProps = {
@@ -44,7 +44,7 @@ export function OrgSwitcher({ current, organizations }: OrgSwitcherProps) {
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate font-semibold">{current.name}</span>
           <span className="text-[11px] text-muted-foreground">
-            Free · you&apos;re {current.roleLabel}
+            {current.planLabel} · you&apos;re {current.roleLabel}
           </span>
         </span>
         <ChevronsUpDownIcon className="size-3.5 text-muted-foreground" />
@@ -71,7 +71,7 @@ export function OrgSwitcher({ current, organizations }: OrgSwitcherProps) {
             <span className="min-w-0 grow">
               <span className="block truncate">{organization.name}</span>
               <span className="text-[11px] text-muted-foreground">
-                Free · {organization.memberCount}{" "}
+                {current.planLabel} · {organization.memberCount}{" "}
                 {organization.memberCount === 1 ? "member" : "members"}
               </span>
             </span>

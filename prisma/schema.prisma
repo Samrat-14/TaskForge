@@ -101,10 +101,11 @@ model Organization {
   taskPrefix  String? @default("TF")
   taskCounter Int     @default(100)
 
-  projects   Project[]
-  tasks      Task[]
-  activities Activity[]
-  auditLogs  AuditLog[]
+  projects     Project[]
+  tasks        Task[]
+  activities   Activity[]
+  auditLogs    AuditLog[]
+  subscription Subscription?
 
   @@unique([slug])
   @@map("organization")
@@ -260,4 +261,28 @@ model AuditLog {
 
   @@index([organizationId, createdAt])
   @@map("audit_log")
+}
+
+enum Plan {
+  FREE
+  PRO
+}
+
+model Subscription {
+  id                   String       @id @default(cuid())
+  organizationId       String       @unique
+  organization         Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  stripeCustomerId     String       @unique
+  stripeSubscriptionId String?      @unique
+  plan                 Plan         @default(FREE)
+  status               String       @default("incomplete")
+  seats                Int          @default(3)
+  currentPeriodEnd     DateTime?
+  cancelAtPeriodEnd    Boolean      @default(false)
+  cardBrand            String?
+  cardLast4            String?
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+
+  @@map("subscription")
 }

@@ -31,7 +31,7 @@ export async function getMemberships(userId: string) {
     include: {
       organization: {
         include: {
-          // subscription: true,
+          subscription: true,
           _count: { select: { members: true } },
         },
       },
